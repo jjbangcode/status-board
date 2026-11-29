@@ -257,6 +257,27 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
 @keyframes zz{0%{transform:translate(0,4px) scale(.7);opacity:0}30%{opacity:1}100%{transform:translate(8px,-12px) scale(1.3);opacity:0}}
 @keyframes mq{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--d))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* 달력 (2026-11-29) */
+.calh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.calh b{font-size:16px;font-weight:650;flex:1;text-align:center}
+.calnav{font:inherit;font-size:18px;width:36px;height:36px;border-radius:12px;border:0;background:var(--soft);color:var(--ink);cursor:pointer}
+.callg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin:0 0 8px}
+.callg i,.cald i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.k-note{background:#553E8A}.k-debate{background:#D9952B}.k-panel{background:#3FA37A}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.calw{font-size:11.5px;color:var(--mute);text-align:center;padding:2px 0}
+.calc{font:inherit;min-height:50px;border:1px solid transparent;border-radius:9px;background:var(--soft);color:var(--ink);padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.calc.empty0{background:transparent;cursor:default}
+.calc .dn{font-size:13px;font-variant-numeric:tabular-nums}
+.calc.today{border-color:var(--ink)}.calc.today .dn{font-weight:750}
+.calc.sel{background:var(--bar);border-color:var(--mute)}
+.cald{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:40px;line-height:0}
+.cald i{margin:0;width:6px;height:6px}
+.calc .cn{font-size:10.5px;color:var(--mute);line-height:1}
+.calday{margin-top:10px}
+.calday .dh{font-size:13.5px;font-weight:650;margin:4px 0}
+.calday .nrow .tg{font-size:11.5px;color:var(--mute);margin-right:4px;white-space:nowrap}
+.calday .nrow .sm{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
 </style></head>
 <body>
 <nav class="rail" aria-label="바로가기">
@@ -273,6 +294,7 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
 
   <section class="card" id="s-faces"><h2><i class="hi" data-gh="team"></i>지금 일하는 에이전트<button id="vbtn" class="vbtn" type="button">아이콘으로 보기</button></h2><div id="agraph" class="agraph"></div><div id="faces" class="faces" hidden></div></section>
   <section class="card" id="s-inbox"><h2><i class="hi" data-gh="mail"></i>받은 편지함 (Inbox)<span id="ibc"></span></h2><div class="sub">질문 내용·그림은 답장 편지함에서 봅니다</div><div id="inbox" class="list"></div></section>
+  <section class="card" id="s-cal"><h2><i class="hi" data-gh="hour"></i>📅 달력 · 한 일</h2><div class="sub">날짜를 누르면 그날 한 일이 아래에 펼쳐져요 · 제목을 누르면 노트가 열려요</div><div id="cal"></div></section>
   <section class="card" id="s-figs"><h2><i class="hi" data-gh="brush"></i>논문 그림 (최종본)</h2><div class="sub">"그림 보기" 를 누르면 그림이 열려요</div><div id="pfigs" class="list"></div></section>
 
 
@@ -603,6 +625,25 @@ document.addEventListener("click",e=>{
   if(e.target.closest(".ibold")){window.__ibAll=!window.__ibAll;ibRedraw();return}
   if(e.target.closest(".ibread")){const S=ibGet();for(const x of (window.__d&&window.__d.inbox)||[])S[x.n]=1;ibSet(S);ibRedraw();return}
   const r=e.target.closest(".ib");if(!r)return;const S=ibGet();if(!S[r.dataset.n]){S[r.dataset.n]=1;ibSet(S);if(!e.target.closest("a"))ibRedraw()}});
+const KN={note:"노트",debate:"토론",panel:"심사 패널"};
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function calHTML(C){C=Array.isArray(C)?C:[];const by={};for(const x of C)(by[x.date]=by[x.date]||[]).push(x);
+  const T=ymd(new Date());if(!window.__cm)window.__cm=T.slice(0,7);const cm=window.__cm,[Y,M]=cm.split("-").map(Number);
+  const first=new Date(Y,M-1,1),nd=new Date(Y,M,0).getDate(),pad=first.getDay();
+  const mon=C.filter(x=>x.date.startsWith(cm)),cnt=k=>mon.filter(x=>x.kind===k).length;
+  if(!window.__cd||!window.__cd.startsWith(cm)){const ds=Object.keys(by).filter(d=>d.startsWith(cm)).sort();window.__cd=by[T]&&T.startsWith(cm)?T:(ds.pop()||"")}
+  let g=["일","월","화","수","목","금","토"].map(w=>`<div class="calw">${w}</div>`).join("")+`<div class="calc empty0"></div>`.repeat(pad);
+  for(let d=1;d<=nd;d++){const k=cm+"-"+String(d).padStart(2,"0"),it=by[k]||[];
+    g+=`<button type="button" class="calc${k===T?" today":""}${k===window.__cd?" sel":""}" data-d="${k}"><span class="dn">${d}</span>${it.length?`<span class="cald">${it.slice(0,9).map(x=>`<i class="k-${x.kind}"></i>`).join("")}</span><span class="cn">${it.length}</span>`:""}</button>`}
+  const sel=by[window.__cd]||[],sd=window.__cd?new Date(window.__cd+"T00:00"):null;
+  const list=sel.length?`<div class="dh">${sd.getMonth()+1}월 ${sd.getDate()}일 (${"일월화수목금토"[sd.getDay()]}) · ${sel.length}개</div>`+sel.map(x=>`<div class="nrow"><span class="tg"><i class="k-${x.kind}" style="display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px"></i>${KN[x.kind]}${x.n?" "+esc(x.n):""}</span>${noteLink(x.file,x.title)}${x.summary?`<span class="sm">${esc(x.summary)}</span>`:""}</div>`).join(""):`<div class="empty">${window.__cd?"이날 기록 없음":"이 달 기록 없음"}</div>`;
+  return `<div class="calh"><button type="button" class="calnav" data-m="-1" aria-label="지난달">‹</button><b>${Y}년 ${M}월</b><button type="button" class="calnav" data-m="1" aria-label="다음달">›</button></div>
+   <div class="callg"><span><i class="k-note"></i>실험노트 ${cnt("note")}</span><span><i class="k-debate"></i>토론 ${cnt("debate")}</span><span><i class="k-panel"></i>심사 패널 ${cnt("panel")}</span></div>
+   <div class="calg">${g}</div><div class="calday">${list}</div>`}
+function calDraw(){const e=document.getElementById("cal");if(e&&window.__d)e.innerHTML=calHTML(window.__d.calendar)}
+document.addEventListener("click",e=>{const n=e.target.closest(".calnav");if(n){const [Y,M]=window.__cm.split("-").map(Number),d=new Date(Y,M-1+ +n.dataset.m,1);window.__cm=ymd(d).slice(0,7);window.__cd="";calDraw();return}
+  const c=e.target.closest(".calc[data-d]");if(c){window.__cd=c.dataset.d;calDraw()}});
+
 function render(d){window.__d=d;UP=new Set(d.uploaded||[]);FG=d.files_gist||"";
   const now=d.now, o=d.orchestrator;
   document.getElementById("upd").textContent="업데이트 "+new Date(now*1000).toLocaleTimeString("ko-KR");
@@ -635,6 +676,7 @@ function render(d){window.__d=d;UP=new Set(d.uploaded||[]);FG=d.files_gist||"";
    <div class="stat"><div class="mute">디스크 여유</div><div class="v ${dcls}">${s.disk_free_gb??"–"} GB</div></div>
    <div class="stat"><div class="mute">발열</div><div class="v ${tcls}">${s.cpu_speed_limit==null?"–":s.cpu_speed_limit>=100?"정상":"뜨거움"}</div><div class="mute" style="font-size:12px">${s.cpu_speed_limit==null?"":s.cpu_speed_limit>=100?"열 때문에 느려지지 않음":"열 때문에 속도 "+s.cpu_speed_limit+"%로 제한"}</div></div>`;
   document.getElementById("notes").innerHTML=notesHTML(d.notes);
+  calDraw();
 }
 const GIST=location.hash.slice(1).replace(/[^0-9a-f]/g,"");try{document.getElementById("rvlink").href="review.html#"+GIST}catch(e){}
 async function load(){
@@ -651,7 +693,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="73";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="74";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
