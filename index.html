@@ -190,6 +190,7 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
 .files{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .fbtn,.fullbtn{font:inherit;font-size:13px;font-weight:400;display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border:0;background:var(--accent);color:var(--onacc);border-radius:99px;cursor:pointer;max-width:100%;text-align:left;text-decoration:none}
 .fbtn svg,.fullbtn svg{width:16px;height:16px;flex:none}
+.xbtn{padding:5px 8px;background:#FFF3C4;color:#7A5A00;box-shadow:inset 0 0 0 1px #E0A92E}.xbtn svg{width:18px;height:18px}
 .fbtn.off,.fullbtn.off{opacity:.5;cursor:default;background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
 .iblink{display:inline-block;font-size:13px;padding:4px 10px;border-radius:99px;background:var(--soft);margin:2px 4px 2px 0}
 /* 체크리스트 */
@@ -288,7 +289,6 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
   <a href="#s-faces"><i data-gh="team"></i><span>에이전트</span></a>
   <a href="#s-inbox"><i data-gh="mail"></i><span>편지함</span></a>
   <a href="#s-figs"><i data-gh="brush"></i><span>그림</span></a>
-  <a href="#s-explain"><i data-gh="bubble"></i><span>설명</span></a>
   <a href="#s-todo"><i data-gh="check"></i><span>할 일</span></a>
   <a href="#s-sys"><i data-gh="gear"></i><span>컴퓨터</span></a>
   <a href="#s-notes"><i data-gh="note"></i><span>노트</span></a>
@@ -299,8 +299,7 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
   <section class="card" id="s-faces"><h2><i class="hi" data-gh="team"></i>지금 일하는 에이전트<button id="vbtn" class="vbtn" type="button">아이콘으로 보기</button></h2><div id="agraph" class="agraph"></div><div id="faces" class="faces" hidden></div></section>
   <section class="card" id="s-inbox"><h2><i class="hi" data-gh="mail"></i>받은 편지함 (Inbox)<span id="ibc"></span></h2><div class="sub">질문 내용·그림은 답장 편지함에서 봅니다</div><div id="inbox" class="list"></div></section>
   <section class="card" id="s-cal"><h2><i class="hi" data-gh="hour"></i>📅 달력 · 한 일</h2><div class="sub">점 색 = 무엇을 위한 일인지 · 위 범례를 누르면 그것만 보여요 · 날짜를 누르면 그날 한 일이 펼쳐져요</div><div id="cal"></div></section>
-  <section class="card" id="s-figs"><h2><i class="hi" data-gh="brush"></i>논문 그림 (최종본)</h2><div class="sub">"그림 보기" 를 누르면 그림이 열려요</div><div id="pfigs" class="list"></div></section>
-  <section class="card" id="s-explain"><h2><i class="hi" data-gh="bubble"></i>그림 설명 (말풍선판)</h2><div class="sub">논문 그림마다 한국어 설명판 · 제목을 누르면 크게 열려요 (두 손가락으로 확대)</div><div id="explain" class="list"></div></section>
+  <section class="card" id="s-figs"><h2><i class="hi" data-gh="brush"></i>논문 그림 (최종본)</h2><div class="sub">"그림 보기" 를 누르면 그림이 열려요 · 말풍선 아이콘 = 한국어 설명판 (두 손가락으로 확대)</div><div id="pfigs" class="list"></div></section>
 
 
   <section class="card" style="display:none"><h2 id="revh">내가 확인할 결과</h2><div class="mute" style="font-size:13px;margin:-4px 0 8px">⬜ 아직 안 봄 · 🔄 본 뒤에 바뀜 — 오른쪽 네모를 누르면 확인함으로 사라져요 (이 휴대폰에 저장)</div><div id="review" class="list"></div></section>
@@ -596,11 +595,12 @@ function todoHTML(d,now){
     return `<div class="todo ${i.state}"><div class="ic">${IC[i.state]||"•"}</div><div><div class="w">${esc(i.who)}</div><div class="d">${esc(i.desc||"(설명 없음)")}</div><div class="mute" style="font-size:13px">${st}</div></div></div>`});
   return L.join("")||`<div class="empty">지금 하는 일 없음</div>`}
 
-function pfigsHTML(ps,now){return (ps||[]).map(p=>{const on=UP.has(p.file),onf=p.file_full&&UP.has(p.file_full);
-  return `<div class="note" style="padding:8px 0"><div class="t">${gh("brush",{s:26})} ${esc(p.name)} <button class="fbtn${on?"":" off"}" data-f="${esc(p.file)}">${on?gl("phone")+" 휴대폰판":"올리는 중"}</button> ${p.file_full?`<button class="fullbtn${onf?"":" off"}" data-f="${esc(p.file_full)}">${onf?gl("doc")+" 논문 원본 (확대)":"원본 올리는 중"}</button>`:""} ${p.legend_file?`<button class="fbtn${UP.has(p.legend_file)?"":" off"}" data-f="${esc(p.legend_file)}">${gl("pen")} legend</button>`:""}</div><div class="mute" style="font-size:12px">${ago(p.mtime,now)}</div></div>`}).join("")||`<div class="empty">최종 그림 없음</div>`}
+function xBtn(x){return x&&UP.has(x.board)?`<button class="fullbtn xbtn" data-f="${esc(x.board)}" title="${esc(x.title||"설명")}" aria-label="${esc(x.figure)} 설명">${gl("bubble",18)}</button>`:""}   // 설명판이 올라간 그림만 아이콘
+function pfigsHTML(ps,now,xs){xs=xs||[];const X={};for(const x of xs)X[x.figure]=x;const names=new Set((ps||[]).map(p=>p.name));
+  const extra=xs.filter(x=>!names.has(x.figure)&&UP.has(x.board)).map(x=>`<div class="note" style="padding:8px 0"><div class="t">${gh("bubble",{s:26})} ${esc(x.figure)} ${xBtn(x)} <span class="mute" style="font-size:12px">설명판만 (논문 그림 목록에 없음)</span></div></div>`);
+  return (ps||[]).map(p=>{const on=UP.has(p.file),onf=p.file_full&&UP.has(p.file_full);
+  return `<div class="note" style="padding:8px 0"><div class="t">${gh("brush",{s:26})} ${esc(p.name)} ${xBtn(X[p.name])} <button class="fbtn${on?"":" off"}" data-f="${esc(p.file)}">${on?gl("phone")+" 휴대폰판":"올리는 중"}</button> ${p.file_full?`<button class="fullbtn${onf?"":" off"}" data-f="${esc(p.file_full)}">${onf?gl("doc")+" 논문 원본 (확대)":"원본 올리는 중"}</button>`:""} ${p.legend_file?`<button class="fbtn${UP.has(p.legend_file)?"":" off"}" data-f="${esc(p.legend_file)}">${gl("pen")} legend</button>`:""}</div><div class="mute" style="font-size:12px">${ago(p.mtime,now)}</div></div>`}).concat(extra).join("")||`<div class="empty">최종 그림 없음</div>`}
 
-function explainHTML(xs,now){return (xs||[]).map(x=>{const on=UP.has(x.board);
-  return `<div class="note" style="padding:8px 0"><div class="t">${gh("bubble",{s:26})} <button class="fullbtn${on?"":" off"}" data-f="${esc(x.board)}">${esc(x.figure?x.figure+" · ":"")}${esc(x.title||x.board.split("/").pop())}${on?"":" (올리는 중)"}</button> ${on?`<button class="fbtn" data-f="${esc(x.board)}">${gl("phone")} 여기서 보기</button>`:""}</div><div class="mute" style="font-size:12px">${ago(x.mtime,now)}</div></div>`}).join("")||`<div class="empty">아직 설명판 없음 (그래프 담당이 만드는 중)</div>`}
 function debatesHTML(ds,now){return (ds||[]).map(d=>`<div class="note" style="padding:8px 0"><div class="t">${d.file?noteLink(d.file,"💬 "+d.topic.replace(/^\d{4}-\d\d-\d\d_/,"").replace(/_/g," ")):esc("💬 "+d.topic)}</div><div class="mute" style="font-size:12px">${ago(d.mtime,now)}</div></div>`).join("")||`<div class="empty">아직 토론 없음</div>`}
 function reviewItems(d){const it=[];
   for(const n of d.notes||[])if((n.files||[])[0])it.push({k:"n:"+n.file,f:n.files[0],kind:"📝 노트",title:n.title,mt:n.mtime||0,fig:false});
@@ -665,8 +665,7 @@ function render(d){window.__d=d;UP=new Set(d.uploaded||[]);FG=d.files_gist||"";
   document.getElementById("inbox").innerHTML=inboxHTML(d);loadThumbs();
   document.getElementById("review").innerHTML=reviewHTML(d,now);
   document.getElementById("todo").innerHTML=todoHTML(d,now);
-  document.getElementById("pfigs").innerHTML=pfigsHTML(d.paper_figs,now);
-  {const e=document.getElementById("explain");if(e)e.innerHTML=explainHTML(d.explain,now);}
+  document.getElementById("pfigs").innerHTML=pfigsHTML(d.paper_figs,now,d.explain);
   {const e=document.getElementById("debates");if(e)e.innerHTML=debatesHTML(d.debates,now);}
   requestAnimationFrame(()=>document.querySelectorAll(".mq").forEach(m=>{const o=m.firstElementChild.scrollWidth-m.clientWidth;
     m.classList.toggle("go",o>2);if(o>2){m.style.setProperty("--d",-o+"px");m.style.setProperty("--t",Math.max(4,o/12+3)+"s")}}));
@@ -704,7 +703,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="77";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="78";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
