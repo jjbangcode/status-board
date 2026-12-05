@@ -285,6 +285,12 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
 .calday .dh{font-size:13.5px;font-weight:650;margin:4px 0}
 .calday .nrow .tg{font-size:11.5px;color:var(--mute);margin-right:4px;white-space:nowrap}
 .calday .nrow .sm{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.au{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.au:first-child{border-top:0}
+.au .t{font-size:14px;font-weight:650;line-height:1.35}.au .s{display:block;font-size:12px;color:var(--mute);font-weight:400;margin-top:2px}
+.au .pb{font:inherit;font-size:13px;border:0;border-radius:99px;padding:7px 14px;background:var(--accent);color:var(--onacc);cursor:pointer;white-space:nowrap}
+.au .pb[disabled]{background:var(--soft);color:var(--mute);cursor:default}
+.au audio{grid-column:1/-1;width:100%;height:36px}
 </style></head>
 <body>
 <nav class="rail" aria-label="바로가기">
@@ -295,6 +301,7 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
   <a href="#s-todo"><i data-gh="check"></i><span>할 일</span></a>
   <a href="#s-sys"><i data-gh="gear"></i><span>컴퓨터</span></a>
   <a href="#s-notes"><i data-gh="note"></i><span>노트</span></a>
+  <a href="#s-audio"><i data-gh="note"></i><span>논문 음성</span></a>
   <a id="bdtab" href="boards.html"><i data-gh="chart"></i><span>판정 보드</span></a>
 </nav>
 <main id="top">
@@ -304,6 +311,7 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
   <section class="card" id="s-inbox"><h2><i class="hi" data-gh="mail"></i>받은 편지함 (Inbox)<span id="ibc"></span></h2><div class="sub">질문 내용·그림은 답장 편지함에서 봅니다</div><div id="inbox" class="list"></div></section>
   <section class="card" id="s-cal"><h2><i class="hi" data-gh="hour"></i>📅 달력 · 한 일</h2><div class="sub">점 색 = 무엇을 위한 일인지 · 위 범례를 누르면 그것만 보여요 · 날짜를 누르면 그날 한 일이 펼쳐져요</div><div id="cal"></div></section>
   <section class="card" id="s-figs"><h2><i class="hi" data-gh="brush"></i>논문 그림 (최종본)</h2><div class="sub">"그림 보기" 를 누르면 그림이 열려요 · 말풍선 아이콘 = 한국어 설명판 (두 손가락으로 확대)</div><div id="pfigs" class="list"></div></section>
+  <section class="card" id="s-audio"><h2><i class="hi" data-gh="note"></i>🎧 유사 논문 음성 해설</h2><div class="sub">NotebookLM 이 논문 한 편씩 한국어로 풀어 준 대화 · ▶ 를 누르면 바로 들려요</div><div id="audio" class="list"><div class="mute">불러오는 중…</div></div></section>
 
 
   <section class="card" style="display:none"><h2 id="revh">내가 확인할 결과</h2><div class="mute" style="font-size:13px;margin:-4px 0 8px">⬜ 아직 안 봄 · 🔄 본 뒤에 바뀜 — 오른쪽 네모를 누르면 확인함으로 사라져요 (이 휴대폰에 저장)</div><div id="review" class="list"></div></section>
@@ -710,7 +718,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="84";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="85";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
@@ -737,6 +745,16 @@ function countUp(){document.querySelectorAll("#sys .stat .v").forEach((v,i)=>{co
   h.addEventListener("click",()=>{c.classList.toggle("fold");F[k]=c.classList.contains("fold");try{localStorage.setItem(K,JSON.stringify(F))}catch(_){}})})})();
 
 document.addEventListener("click",async e=>{const b=e.target.closest(".fullbtn");if(!b||b.classList.contains("off"))return;e.preventDefault();e.stopPropagation();const f=b.dataset.f;const w=window.open("","_blank");try{const key=(f.replace(/\//g,"__")+".b64").normalize("NFC");const r=await fetch("https://gist.githubusercontent.com/jjbangcode/"+FG+"/raw/"+encodeURIComponent(key)+"?t="+Date.now());const t=(await r.text()).trim();const bin=atob(t);const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);const url=URL.createObjectURL(new Blob([u],{type:"image/png"}));if(w){w.document.write('<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=10,user-scalable=yes"><body style="margin:0;background:#fff"><button onclick="window.close();setTimeout(function(){history.length>1?history.back():document.body.innerHTML=\'<p style=padding:20px>이 탭을 닫아 주세요</p>\'},300)" style="position:fixed;top:10px;right:10px;z-index:9;font-size:20px;padding:8px 14px;border:0;border-radius:20px;background:rgba(0,0,0,.65);color:#fff">✕ 닫기</button><img src="'+url+'" style="width:100%;height:auto">')}else{location.href=url}}catch(err){if(w)w.document.write("그림을 불러오지 못했어요")}});
+
+(function(){fetch("audio.json?t="+Date.now()).then(r=>r.json()).then(L=>{const el=document.getElementById("audio");el.innerHTML="";
+L.forEach(a=>{const d=document.createElement("div");d.className="au";
+d.innerHTML=`<div class="t">${a.ko}<span class="s">${a.title}</span></div>`;
+const b=document.createElement("button");b.className="pb";b.type="button";
+if(a.url){b.textContent="▶ 듣기";b.onclick=()=>{let au=d.querySelector("audio");
+ if(!au){document.querySelectorAll("#audio audio").forEach(x=>x.pause());au=document.createElement("audio");au.controls=true;au.preload="none";au.src=a.url;d.appendChild(au);au.play();b.textContent="■ 닫기"}
+ else{au.pause();au.remove();b.textContent="▶ 듣기"}}}
+else{b.textContent="만드는 중";b.disabled=true}
+d.appendChild(b);el.appendChild(d)})}).catch(()=>{document.getElementById("audio").innerHTML='<div class="mute">목록을 못 불러왔어요</div>'})})();
 </script>
 </body>
 </html>
