@@ -109,6 +109,7 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
 /* 에이전트 연결 그래프 (2026-11-24) */
 #s-faces h2{display:flex;align-items:center;gap:6px}
 .vbtn{margin-left:auto;font:inherit;font-size:12.5px;font-weight:400;border:0;background:var(--accent);color:var(--onacc);border-radius:99px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.bdgo{display:inline-block;margin-top:4px;font-size:12px;font-weight:650;color:var(--accent);background:var(--soft);border-radius:10px;padding:3px 9px;text-decoration:none}
 .agraph{border-radius:14px;background-color:var(--soft);padding:6px;overflow:hidden}
 .faces[hidden],.agraph[hidden]{display:none!important}
 .agraph svg.ag-g{display:block;width:100%;height:auto}
@@ -234,7 +235,9 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
  body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  .rail{left:0;right:0;bottom:0;grid-template-columns:repeat(7,1fr);gap:2px;padding:6px 6px max(6px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
  .rail a{padding:5px 0}
- .rail a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .rail a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;letter-spacing:-.03em}
+ .rail a{min-width:0;font-size:9.5px}
+ .rail a svg{width:28px;height:28px}
 }
 section.card{scroll-margin-top:16px}
 /* 아이콘 움직임 */
@@ -292,6 +295,7 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
   <a href="#s-todo"><i data-gh="check"></i><span>할 일</span></a>
   <a href="#s-sys"><i data-gh="gear"></i><span>컴퓨터</span></a>
   <a href="#s-notes"><i data-gh="note"></i><span>노트</span></a>
+  <a id="bdtab" href="boards.html"><i data-gh="chart"></i><span>판정 보드</span></a>
 </nav>
 <main id="top">
   <header><div class="mascot" data-gh="base"></div><h1>연구 작업 현황</h1><span class="upd" id="upd">불러오는 중…</span><div class="hbtns"><a id="bdlink" class="hbtn" href="boards.html">🩺 판정 보드</a><a id="rvlink" class="hbtn" href="review.html">리뷰 현황 →</a><button id="rf" class="hbtn pri">새로고침</button></div></header>
@@ -507,9 +511,10 @@ function runnerOld(id){const p=SPR[id]||SPR["code-writer"],c={H:PAL[id]||"#888",
  const Bf=["...BB...","..BBBBS.",".SBBBB..","...BB...","...KK...","...K.K..","..K..K.."];
  return `<svg class="runner" viewBox="0 0 8 15" shape-rendering="crispEdges" aria-hidden="true">${rect(p,0)}<g class="fa">${rect(A,8)}</g><g class="fb">${rect(Bf,8)}</g></svg>`}
 const TEAM=[["code-writer","코드 작성","새 코드·수정"],["code-checker","코드 점검","누수·계산 오류 찾기"],["compute-manager","계산 조절","컴퓨터 부하·실행"],["results-analyst","결과 분석","짝 비교·신뢰구간"],["figure-maker","그래프","결과 그림"],["note-writer","실험노트","노트 작성"],["research-advisor","문헌 검증","논문 비교·더 좋은 방법"],["paper-writer","논문 초안","원고 쓰기"],["codex-reviewer","Codex 검토","최종 관문·교차 검토"],["session-recorder","기록","인수인계·다른 창 이어 하기"],["debate-moderator","토론","전문가 8명 토론 진행"],["review-panel","심사 패널","npj 편집자·리뷰어 10명이 새 그림마다 더 할 실험 제안"],["html-publisher","노트 HTML","노트를 보기 좋게"],["token-watcher","토큰 감시","에이전트별 토큰 집계·아끼는 방법"],["journal-checker","저널 형식","npj 규칙으로 그림·legend·원고 형식 점검"]];
+function bdBtn(d){return /판정 보드|페르소나|persona/i.test(d||"")?`<a class="bdgo" href="boards.html?v=${VER}#${GIST}">보드 보기 →</a>`:""}
 function nowHTML(ag,now){
   const run=TEAM.map(([id,nm])=>[id,nm,ag.find(a=>(a.role===id||a.agent===id)&&a.state==="running")]).filter(x=>x[2]);
-  return run.map(([id,nm,r])=>`<div class="nw">${sprite(id)}<div><div class="n">${gl("hour",18)} ${nm} <span class="t">· ${dur(now-r.start)}째</span></div><div class="d">${esc(r.desc||"")}</div></div></div>`).join("")||`<div class="empty">지금 일하는 에이전트 없음</div>`}
+  return run.map(([id,nm,r])=>`<div class="nw">${sprite(id)}<div><div class="n">${gl("hour",18)} ${nm} <span class="t">· ${dur(now-r.start)}째</span></div><div class="d">${esc(r.desc||"")}</div>${bdBtn(r.desc)}</div></div>`).join("")||`<div class="empty">지금 일하는 에이전트 없음</div>`}
 const IMG={"orchestrator":"orchestrator","code-writer":"code_write","code-checker":"code_check","compute-manager":"compute_control","codex-reviewer":"codex_review","research-advisor":"literature","paper-writer":"paper_draft","review-panel":"review_panel","figure-maker":"graph","note-writer":"lab_note","results-analyst":"result_analysis","user":"user","session-recorder":"record","token-watcher":"token_watch","html-publisher":"note_html","debate-moderator":"discussion","journal-checker":"journal_format"};
 const IMGK=Object.keys(IMG);function phase(id){return ((IMGK.indexOf(id)*0.37)%1.6).toFixed(2)}
 function agImg(id,on){const nm=NAME[id]||id;return on?`<span class="aimg wk" style="--dl:-${phase(id)}s" role="img" aria-label="${nm} 일하는 중"><img src="./img/${IMG[id]}_working.png" alt="" width="76" height="76" decoding="async"><i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i><i class="sp s4"></i></span>`:`<span class="aimg sl" style="--dl:-${(phase(id)*2.2).toFixed(2)}s" role="img" aria-label="${nm} 쉬는 중"><img src="./img/${IMG[id]}_sleeping.png" alt="" width="76" height="76" decoding="async"><i class="zz z1">z</i><i class="zz z2">z</i><i class="zz z3">Z</i></span>`}
@@ -570,7 +575,7 @@ function team(ag,now){
       return `<div class="ag ${on?"running":"idle"}">${sprite(id)}<div class="nm">${nm}</div><div class="role">${role}</div><div class="st"><span class="dot ${on?"running":""}"></span><span class="mq"><span>${t}</span></span></div><div class="what">20초마다 부하·메모리·발열 확인${G.load!=null?" · 부하 "+G.load+" · 메모리 여유 "+G.mem_free+"%":""}</div></div>`}
     const st=!r?"idle":r.state;
     const lab=!r?"대기 (아직 일 안 함)":st==="running"?"일하는 중 · "+dur(now-r.start)+"째":st==="done"?"대기 · "+ago(r.end,now)+" 끝남":st==="failed"?"실패 · "+ago(r.end,now):"확인 안 됨";
-    return `<div class="ag ${st}">${sprite(id)}<div class="nm">${nm}</div><div class="role">${role}</div><div class="st"><span class="dot ${st==="idle"?"":st==="done"?"":st}"></span><span class="mq"><span>${lab}</span></span></div>${r&&st==="running"?`<div class="what">${esc(r.desc)}</div>`:""}</div>`}).join("");
+    return `<div class="ag ${st}">${sprite(id)}<div class="nm">${nm}</div><div class="role">${role}</div><div class="st"><span class="dot ${st==="idle"?"":st==="done"?"":st}"></span><span class="mq"><span>${lab}</span></span></div>${r&&st==="running"?`<div class="what">${esc(r.desc)}</div>${bdBtn(r.desc)}`:""}</div>`}).join("");
 }
 const ST={running:"진행 중",done:"끝남",failed:"실패",unknown:"확인 안 됨"};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -690,7 +695,7 @@ function render(d){window.__d=d;UP=new Set(d.uploaded||[]);FG=d.files_gist||"";
   document.getElementById("notes").innerHTML=notesHTML(d.notes);
   calDraw();
 }
-const GIST=location.hash.slice(1).replace(/[^0-9a-f]/g,"");try{document.getElementById("rvlink").href="review.html#"+GIST;document.getElementById("bdlink").href="boards.html?v="+VER+"#"+GIST}catch(e){}
+const GIST=location.hash.slice(1).replace(/[^0-9a-f]/g,"");try{document.getElementById("rvlink").href="review.html#"+GIST;document.getElementById("bdlink").href="boards.html?v="+VER+"#"+GIST;document.getElementById("bdtab").href="boards.html?v="+VER+"#"+GIST}catch(e){}
 async function load(){
   try{const r=await fetch("https://api.github.com/gists/"+GIST,{cache:"no-store"});
       if(r.ok){const g=await r.json();return JSON.parse(g.files["status.json"].content)}}catch(e){}
@@ -705,7 +710,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="83";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="84";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
