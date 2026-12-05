@@ -291,6 +291,7 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
 .au .pb{font:inherit;font-size:13px;border:0;border-radius:99px;padding:7px 14px;background:var(--accent);color:var(--onacc);cursor:pointer;white-space:nowrap}
 .au .pb[disabled]{background:var(--soft);color:var(--mute);cursor:default}
 .au audio{grid-column:1/-1;width:100%;height:36px}
+.au .nw{display:inline-block;margin-right:6px;font-size:11px;font-weight:750;letter-spacing:.04em;padding:1px 7px;border-radius:99px;background:#553E8A;color:#fff;vertical-align:1px}
 </style></head>
 <body>
 <nav class="rail" aria-label="바로가기">
@@ -718,7 +719,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="85";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="86";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
@@ -748,10 +749,12 @@ document.addEventListener("click",async e=>{const b=e.target.closest(".fullbtn")
 
 (function(){fetch("audio.json?t="+Date.now()).then(r=>r.json()).then(L=>{const el=document.getElementById("audio");el.innerHTML="";
 L.forEach(a=>{const d=document.createElement("div");d.className="au";
-d.innerHTML=`<div class="t">${a.ko}<span class="s">${a.title}</span></div>`;
+let heard=[];try{heard=JSON.parse(localStorage.getItem("au_heard")||"[]")}catch(_){}
+const isNew=a.url&&a.added&&(Date.now()-Date.parse(a.added))<3*864e5&&!heard.includes(a.title);
+d.innerHTML=`<div class="t">${isNew?'<span class="nw">NEW</span>':''}${a.ko}<span class="s">${a.title}</span></div>`;
 const b=document.createElement("button");b.className="pb";b.type="button";
 if(a.url){b.textContent="▶ 듣기";b.onclick=()=>{let au=d.querySelector("audio");
- if(!au){document.querySelectorAll("#audio audio").forEach(x=>x.pause());au=document.createElement("audio");au.controls=true;au.preload="none";au.src=a.url;d.appendChild(au);au.play();b.textContent="■ 닫기"}
+ if(!au){document.querySelectorAll("#audio audio").forEach(x=>x.pause());au=document.createElement("audio");au.controls=true;au.preload="none";au.src=a.url;d.appendChild(au);au.play();b.textContent="■ 닫기";try{heard.push(a.title);localStorage.setItem("au_heard",JSON.stringify(heard))}catch(_){}const n=d.querySelector(".nw");if(n)n.remove()}
  else{au.pause();au.remove();b.textContent="▶ 듣기"}}}
 else{b.textContent="만드는 중";b.disabled=true}
 d.appendChild(b);el.appendChild(d)})}).catch(()=>{document.getElementById("audio").innerHTML='<div class="mute">목록을 못 불러왔어요</div>'})})();
