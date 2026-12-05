@@ -597,7 +597,7 @@ function todoHTML(d,now){
 
 function xBtn(x){return x&&UP.has(x.board)?`<button class="fullbtn xbtn" data-f="${esc(x.board)}" title="${esc(x.title||"설명")}" aria-label="${esc(x.figure)} 설명">${gl("bubble",18)}</button>`:""}   // 설명판이 올라간 그림만 아이콘
 function pfigsHTML(ps,now,xs){xs=xs||[];const X={};for(const x of xs)X[x.figure]=x;const names=new Set((ps||[]).map(p=>p.name));
-  const extra=xs.filter(x=>!names.has(x.figure)&&UP.has(x.board)).map(x=>`<div class="note" style="padding:8px 0"><div class="t">${gh("bubble",{s:26})} ${esc(x.figure)} ${xBtn(x)} <span class="mute" style="font-size:12px">설명판만 (논문 그림 목록에 없음)</span></div></div>`);
+  const extra=xs.filter(x=>!names.has(x.figure)&&UP.has(x.board)).map(x=>`<div class="note" style="padding:8px 0"><div class="t">${gh("bubble",{s:26})} ${esc(x.figure)} ${xBtn(x)} ${x.source_file?`<button class="fullbtn${UP.has(x.source_file)?"":" off"}" data-f="${esc(x.source_file)}">${UP.has(x.source_file)?gl("doc")+" 원본 (확대)":"원본 올리는 중"}</button>`:""} <span class="mute" style="font-size:12px">${esc(x.title||"설명판만")}</span></div></div>`);
   return (ps||[]).map(p=>{const on=UP.has(p.file),onf=p.file_full&&UP.has(p.file_full);
   return `<div class="note" style="padding:8px 0"><div class="t">${gh("brush",{s:26})} ${esc(p.name)} ${xBtn(X[p.name])} <button class="fbtn${on?"":" off"}" data-f="${esc(p.file)}">${on?gl("phone")+" 휴대폰판":"올리는 중"}</button> ${p.file_full?`<button class="fullbtn${onf?"":" off"}" data-f="${esc(p.file_full)}">${onf?gl("doc")+" 논문 원본 (확대)":"원본 올리는 중"}</button>`:""} ${p.legend_file?`<button class="fbtn${UP.has(p.legend_file)?"":" off"}" data-f="${esc(p.legend_file)}">${gl("pen")} legend</button>`:""}</div><div class="mute" style="font-size:12px">${ago(p.mtime,now)}</div></div>`}).concat(extra).join("")||`<div class="empty">최종 그림 없음</div>`}
 
@@ -703,7 +703,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="78";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="79";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
