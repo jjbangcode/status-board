@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한 명 판정 보드</title>
+<style>:root{--bg:#FFFFFF;--ink:#2B2B2B;--accent:#2B2B2B;--onacc:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#171715;--ink:#ECE9E2;--accent:#ECE9E2;--onacc:#1B1B1A}}
+body{margin:0;font:300 16px/1.65 -apple-system,"Apple SD Gothic Neo",sans-serif;background:var(--bg);color:var(--ink)}
+#bar{position:sticky;top:0;padding:10px 16px;background:var(--bg);border-bottom:1px solid #8884}
+.b{display:block;box-sizing:border-box;padding:16px;border-radius:16px;background:var(--accent);color:var(--onacc);text-align:center;font-size:18px;font-weight:600;text-decoration:none;margin:12px 0}
+#bar .b{display:inline-block;margin:0;padding:8px 16px;font-size:15px;border-radius:99px}
+main{padding:8px 16px}</style></head>
+<body><div id="bar"><a id="back" class="b" href="./">← 연구 작업 현황</a></div>
+<main><h2>🩺 한 명 판정 보드</h2><div id="l">불러오는 중…</div></main>
+<script>
+(async()=>{
+  const b=location.hash.slice(1).replace(/[^0-9a-f]/g,"");
+  document.getElementById("back").href="./?v="+Date.now()+"#"+b;
+  const l=document.getElementById("l");
+  try{
+    const s=await (await fetch("https://gist.githubusercontent.com/jjbangcode/"+b+"/raw/status.json?t="+Date.now())).json();
+    const B=(s.boards||[]).filter(x=>(s.uploaded||[]).includes(x.file));
+    l.innerHTML=B.length?"":"올라간 보드가 아직 없어요.";
+    for(const x of B){const a=document.createElement("a");a.className="b";a.textContent=x.label;
+      a.href="note.html?v="+Date.now()+"#"+new URLSearchParams({g:s.files_gist||"",f:x.file.replace(/\//g,"__"),b:b});l.appendChild(a)}
+  }catch(e){l.textContent="못 불러왔어요 ("+(e.message||e)+")"}
+})();
+</script></body></html>

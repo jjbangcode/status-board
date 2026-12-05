@@ -5,7 +5,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#171715;--ink:#ECE9E2;--accent:#ECE9E2;--soft:#2A2926;--onacc:#1B1B1A}}
 body{margin:0;font:300 16px/1.65 "Jost","Pretendard","Apple SD Gothic Neo",-apple-system,sans-serif;background:var(--bg);color:var(--ink);padding:24px 16px}
 #back{display:inline-block;font-weight:650;padding:8px 16px;border-radius:99px;background:var(--accent);color:var(--onacc);text-decoration:none}</style></head>
-<body><p><a id="back" href="./">← 대시보드로</a></p><p id="msg">노트를 불러오는 중…</p>
+<body><p><a id="back" href="./">← 연구 작업 현황</a></p><p id="msg">노트를 불러오는 중…</p>
 <script>
 // 주소: note.html#<파일 gist id>/<파일 이름(인코딩)>  — # 뒤는 서버로 안 감
 (async()=>{
@@ -22,7 +22,7 @@ body{margin:0;font:300 16px/1.65 "Jost","Pretendard","Apple SD Gothic Neo",-appl
       const q=await get(im.dataset.src.replace(/\//g,"__")+".b64");
       if(q)im.src="data:image/png;base64,"+(await q.text()).trim();else im.alt="(그림 올리는 중) "+im.alt}catch(_){}}));
     const bar=doc.createElement("div");   // 위에 늘 보이는 '대시보드로' 줄
-    bar.innerHTML='<a href="'+home+'" style="display:inline-block;font:400 15px Jost,-apple-system,sans-serif;letter-spacing:.04em;padding:8px 16px;border-radius:99px;background:#2B2B2B;color:#fff;text-decoration:none">← 대시보드로</a>';
+    bar.innerHTML='<a href="'+home+'" style="display:inline-block;font:400 15px Jost,-apple-system,sans-serif;letter-spacing:.04em;padding:8px 16px;border-radius:99px;background:#2B2B2B;color:#fff;text-decoration:none">← 연구 작업 현황</a>';
     bar.style.cssText="position:sticky;top:0;z-index:9;padding:10px 16px;background:rgba(250,248,245,.94);border-bottom:1px solid #E4E2DE;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)";
     doc.body.insertBefore(bar,doc.body.firstChild);
     document.open();document.write("<!doctype html>"+doc.documentElement.outerHTML);document.close();
