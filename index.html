@@ -704,7 +704,7 @@ function render(d){window.__d=d;UP=new Set(d.uploaded||[]);FG=d.files_gist||"";
   document.getElementById("notes").innerHTML=notesHTML(d.notes);
   calDraw();
 }
-const GIST=location.hash.slice(1).replace(/[^0-9a-f]/g,"");try{document.getElementById("rvlink").href="review.html#"+GIST;document.getElementById("bdlink").href="boards.html?v="+VER+"#"+GIST;document.getElementById("bdtab").href="boards.html?v="+VER+"#"+GIST}catch(e){}
+const GIST=location.hash.slice(1).replace(/[^0-9a-f]/g,"");try{document.getElementById("rvlink").href="review.html#"+GIST;document.getElementById("bdlink").href="boards.html?v="+Date.now()+"#"+GIST;document.getElementById("bdtab").href="boards.html?v="+Date.now()+"#"+GIST}catch(e){}
 async function load(){
   try{const r=await fetch("https://api.github.com/gists/"+GIST,{cache:"no-store"});
       if(r.ok){const g=await r.json();return JSON.parse(g.files["status.json"].content)}}catch(e){}
@@ -719,7 +719,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="86";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="87";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
