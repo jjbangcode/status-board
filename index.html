@@ -704,7 +704,7 @@ function render(d){window.__d=d;UP=new Set(d.uploaded||[]);FG=d.files_gist||"";
   document.getElementById("notes").innerHTML=notesHTML(d.notes);
   calDraw();
 }
-const GIST=location.hash.slice(1).replace(/[^0-9a-f]/g,"");try{document.getElementById("rvlink").href="review.html#"+GIST;document.getElementById("bdlink").href="boards.html?v="+Date.now()+"#"+GIST;document.getElementById("bdtab").href="boards.html?v="+Date.now()+"#"+GIST}catch(e){}
+const GIST=(()=>{const h=location.hash.slice(1);let g=/^[0-9a-f]{20,}$/.test(h)?h:"";try{if(g)localStorage.setItem("gist",g);else g=localStorage.getItem("gist")||""}catch(_){}if(g&&h!==g)try{history.replaceState(null,"",location.pathname+location.search+"#"+g)}catch(_){}return g})();try{document.getElementById("rvlink").href="review.html#"+GIST;document.getElementById("bdlink").href="boards.html?v="+Date.now()+"#"+GIST;document.getElementById("bdtab").href="boards.html?v="+Date.now()+"#"+GIST}catch(e){}
 async function load(){
   try{const r=await fetch("https://api.github.com/gists/"+GIST,{cache:"no-store"});
       if(r.ok){const g=await r.json();return JSON.parse(g.files["status.json"].content)}}catch(e){}
@@ -719,12 +719,12 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="87";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="89";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
-  const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(_){}}
+  const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+"#"+GIST)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
 document.getElementById("rf").onclick=e=>{e.currentTarget.textContent="불러오는 중…";   // 화면 자체를 새로 받음 (옛 화면이 남지 않게)
-  location.replace(location.pathname+"?v="+Date.now()+location.hash)};
+  location.replace(location.pathname+"?v="+Date.now()+"#"+GIST)};
 </script>
 <script>
 /* 받은 편지함 그림 미리보기 (간단 편지함에서는 그릴 그림이 없어도 함수는 있어야 render 가 멈추지 않음) */
@@ -758,6 +758,8 @@ if(a.url){b.textContent="▶ 듣기";b.onclick=()=>{let au=d.querySelector("audi
  else{au.pause();au.remove();b.textContent="▶ 듣기"}}}
 else{b.textContent="만드는 중";b.disabled=true}
 d.appendChild(b);el.appendChild(d)})}).catch(()=>{document.getElementById("audio").innerHTML='<div class="mute">목록을 못 불러왔어요</div>'})})();
+
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#s-"],a[href="#top"]');if(!a)return;e.preventDefault();const t=document.getElementById(a.getAttribute("href").slice(1));if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
 </script>
 </body>
 </html>
