@@ -17,7 +17,7 @@ main{padding:8px 16px}</style></head>
   const l=document.getElementById("l");
   try{
     const s=await (await fetch("https://gist.githubusercontent.com/jjbangcode/"+b+"/raw/status.json?t="+Date.now())).json();
-    const B=(s.boards||[]).filter(x=>(s.uploaded||[]).includes(x.file));
+    const B=await (await fetch("https://gist.githubusercontent.com/jjbangcode/"+b+"/raw/boards.json?t="+Date.now())).json();
     l.innerHTML=B.length?"":"올라간 보드가 아직 없어요.";
     for(const x of B){const a=document.createElement("a");a.className="b";a.textContent=x.label;
       a.href="note.html?v="+Date.now()+"#"+new URLSearchParams({g:s.files_gist||"",f:x.file.replace(/\//g,"__"),b:b});l.appendChild(a)}

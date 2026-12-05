@@ -294,8 +294,7 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
   <a href="#s-notes"><i data-gh="note"></i><span>노트</span></a>
 </nav>
 <main id="top">
-  <header><div class="mascot" data-gh="base"></div><h1>연구 작업 현황</h1><span class="upd" id="upd">불러오는 중…</span><div class="hbtns"><a id="rvlink" class="hbtn" href="review.html">리뷰 현황 →</a><button id="rf" class="hbtn pri">새로고침</button></div></header>
-<a id="bdlink" href="boards.html" style="display:block;margin:12px 0;padding:16px;border-radius:16px;background:var(--accent);color:var(--onacc);text-align:center;font-size:18px;font-weight:600;text-decoration:none">🩺 한 명 판정 보드 →</a>
+  <header><div class="mascot" data-gh="base"></div><h1>연구 작업 현황</h1><span class="upd" id="upd">불러오는 중…</span><div class="hbtns"><a id="bdlink" class="hbtn" href="boards.html">🩺 판정 보드</a><a id="rvlink" class="hbtn" href="review.html">리뷰 현황 →</a><button id="rf" class="hbtn pri">새로고침</button></div></header>
 
   <section class="card" id="s-faces"><h2><i class="hi" data-gh="team"></i>지금 일하는 에이전트<button id="vbtn" class="vbtn" type="button">아이콘으로 보기</button></h2><div id="agraph" class="agraph"></div><div id="faces" class="faces" hidden></div></section>
   <section class="card" id="s-inbox"><h2><i class="hi" data-gh="mail"></i>받은 편지함 (Inbox)<span id="ibc"></span></h2><div class="sub">질문 내용·그림은 답장 편지함에서 봅니다</div><div id="inbox" class="list"></div></section>
@@ -706,7 +705,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="82";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="83";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
