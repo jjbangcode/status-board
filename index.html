@@ -77,7 +77,7 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
 /* 오케스트레이터 아이콘 (그림): 일할 때 별 지팡이 흔들기 + 반짝이, 쉴 때 침대 + 숨쉬기 + Zzz */
 .faces .f.of::after{content:none}
 .faces .f.of::before{content:none}
-.aimg{--dl:0s;position:relative;display:block;width:76px;height:76px;margin:0 0 2px}
+.aimg{--dl:0s;position:relative;display:block;width:54px;height:54px;margin:0 0 2px}
 .aimg img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .aimg.wk img{transform-origin:55% 85%;animation:orchWave 1.6s ease-in-out var(--dl) infinite}
 .aimg.sl img{transform-origin:50% 100%;animation:orchBreath 3.6s ease-in-out var(--dl) infinite}
@@ -103,7 +103,7 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
 @keyframes orchZ{0%{opacity:0;transform:translate(0,4px) scale(.7)}25%{opacity:.45}100%{opacity:0;transform:translate(6px,-14px) scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.aimg img,.aimg .sp,.aimg .zz{animation:none!important}.aimg .sp{opacity:.8}}
 @media (max-width:420px){.aimg{width:68px;height:68px}}
-.faces .f.of{width:84px}
+.faces .f.of{width:62px}
 .faces .tt{font-size:11px;font-weight:750;color:var(--onacc);background:var(--accent);border-radius:99px;padding:0 6px;min-height:16px;line-height:16px;white-space:nowrap}
 .faces .tt:empty,.faces .tt.no{background:none}
 /* 에이전트 연결 그래프 (2026-11-24) */
@@ -526,7 +526,7 @@ function nowHTML(ag,now){
   return run.map(([id,nm,r])=>`<div class="nw">${sprite(id)}<div><div class="n">${gl("hour",18)} ${nm} <span class="t">· ${dur(now-r.start)}째</span></div><div class="d">${esc(r.desc||"")}</div>${bdBtn(r.desc)}</div></div>`).join("")||`<div class="empty">지금 일하는 에이전트 없음</div>`}
 const IMG={"orchestrator":"orchestrator","code-writer":"code_write","code-checker":"code_check","compute-manager":"compute_control","codex-reviewer":"codex_review","research-advisor":"literature","paper-writer":"paper_draft","review-panel":"review_panel","figure-maker":"graph","note-writer":"lab_note","results-analyst":"result_analysis","user":"user","session-recorder":"record","token-watcher":"token_watch","html-publisher":"note_html","debate-moderator":"discussion","journal-checker":"journal_format"};
 const IMGK=Object.keys(IMG);function phase(id){return ((IMGK.indexOf(id)*0.37)%1.6).toFixed(2)}
-function agImg(id,on){const nm=NAME[id]||id;return on?`<span class="aimg wk" style="--dl:-${phase(id)}s" role="img" aria-label="${nm} 일하는 중"><img src="./img/${IMG[id]}_working.png" alt="" width="76" height="76" decoding="async"><i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i><i class="sp s4"></i></span>`:`<span class="aimg sl" style="--dl:-${(phase(id)*2.2).toFixed(2)}s" role="img" aria-label="${nm} 쉬는 중"><img src="./img/${IMG[id]}_sleeping.png" alt="" width="76" height="76" decoding="async"><i class="zz z1">z</i><i class="zz z2">z</i><i class="zz z3">Z</i></span>`}
+function agImg(id,on){const nm=NAME[id]||id;return on?`<span class="aimg wk" style="--dl:-${phase(id)}s" role="img" aria-label="${nm} 일하는 중"><img src="./img/${IMG[id]}_working.png" alt="" width="54" height="54" decoding="async"><i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i><i class="sp s4"></i></span>`:`<span class="aimg sl" style="--dl:-${(phase(id)*2.2).toFixed(2)}s" role="img" aria-label="${nm} 쉬는 중"><img src="./img/${IMG[id]}_sleeping.png" alt="" width="54" height="54" decoding="async"><i class="zz z1">z</i><i class="zz z2">z</i><i class="zz z3">Z</i></span>`}
 function facesHTML(ag){const D=window.__d||{},G=D.guard||{state:"off"},now=D.now||Date.now()/1000,o=D.orchestrator||{};
   const tm=s=>{s=Math.max(0,Math.round(s));return s<60?s+"초":s<3600?Math.floor(s/60)+"분":Math.floor(s/3600)+"시간"+Math.round(s%3600/60)+"분"};
   const ob=o.state==="busy";
@@ -538,9 +538,9 @@ function facesHTML(ag){const D=window.__d||{},G=D.guard||{state:"off"},now=D.now
 const AGL={orch:["orchestrator","오케스트레이터"],raP:["research-advisor","문헌(계획)"],cw:["code-writer","코드 작성"],cc:["code-checker","코드 점검"],cm:["compute-manager","계산 조절"],ran:["results-analyst","결과 분석"],fm:["figure-maker","그래프"],nw:["note-writer","실험노트"],rp:["review-panel","심사 패널"],raV:["research-advisor","문헌(검증)"],pw:["paper-writer","논문 초안"],cr:["codex-reviewer","Codex 검토"],usr:["user","사용자"],sr:["session-recorder","기록"],tw:["token-watcher","토큰 감시"],hp:["html-publisher","노트 HTML"],dm:["debate-moderator","토론"],jc:["journal-checker","저널 형식"]};
 const AGE=[["orch","raP"],["raP","cw"],["cw","cc"],["cc","cw","bk"],["cc","cm"],["cm","ran"],["ran","fm"],["ran","nw"],["fm","rp"],["nw","raV"],["rp","pw"],["raV","pw"],["pw","cr"],["cr","usr"]];
 const AGLAY={ /* 아이콘 위·이름 아래(세로 쌓기) — 그림 아이콘을 크게 */
- wide:{W:900,H:740,w:150,h:118,ic:88,side:{x:688,y:134,w:206,h:590,t:"옆에서 돕는 에이전트"},
+ wide:{W:900,H:740,w:150,h:96,ic:62,side:{x:688,y:134,w:206,h:590,t:"옆에서 돕는 에이전트"},
   p:{orch:[330,70],raP:[90,216],cw:[250,216],cc:[410,216],cm:[570,216],rp:[250,362],fm:[410,362],ran:[570,362],pw:[90,508],raV:[250,508],nw:[410,508],cr:[90,654],usr:[250,654],sr:[743,216],tw:[843,216],hp:[743,362],dm:[843,362],jc:[793,508]}},
- narrow:{W:360,H:1530,w:140,h:110,ic:80,side:{x:6,y:1232,w:348,h:292,t:"옆에서 돕는 에이전트"},
+ narrow:{W:360,H:1530,w:140,h:90,ic:56,side:{x:6,y:1232,w:348,h:292,t:"옆에서 돕는 에이전트"},
   p:{orch:[180,62],raP:[95,200],cw:[265,200],cc:[265,338],cm:[95,338],ran:[95,476],fm:[95,614],nw:[265,614],rp:[95,752],raV:[265,752],pw:[180,890],cr:[180,1028],usr:[180,1166],sr:[60,1330],tw:[180,1330],hp:[300,1330],dm:[110,1462],jc:[250,1462]}}};
 function agOn(D){const ag=D.agents||[],G=D.guard||{state:"off"},o=D.orchestrator||{},now=D.now||Date.now()/1000,on={};
   for(const a of ag)if(a.state==="running"){const id=a.role&&AGL_IDS.has(a.role)?a.role:a.agent;if(!on[id]||a.start<on[id])on[id]=a.start||now}
