@@ -598,7 +598,8 @@ function notesHTML(ns){ns=ns||[];if(!ns.length)return `<div class="empty">노트
   const rows=cur.map(n=>`<div class="nrow">${noteLink((n.files||[])[0],n.title)} <span class="mute">${esc(n.date)}</span></div>`).join("");
   const nav=np>1?`<div class="npgs">${Array.from({length:np},(_,i)=>`<button class="npg${i===pg?" on":""}" data-p="${i}">${i+1}</button>`).join("")}</div>`:"";
   return rows+nav}
-document.addEventListener("click",e=>{const b=e.target.closest(".npg");if(!b)return;window.__npg=+b.dataset.p;if(window.__d)document.getElementById("notes").innerHTML=notesHTML(window.__d.notes)});
+document.addEventListener("click",e=>{const b=e.target.closest(".dpg");if(!b)return;e.stopImmediatePropagation();window.__dpg=+b.dataset.p;if(window.__d){document.getElementById("debates").innerHTML=debatesHTML(window.__d,window.__d.now);loadThumbs()}},true);
+document.addEventListener("click",e=>{const b=e.target.closest(".npg");if(!b||b.classList.contains("dpg"))return;window.__npg=+b.dataset.p;if(window.__d)document.getElementById("notes").innerHTML=notesHTML(window.__d.notes)});
 
 function todoItems(d,now){   // 맡긴 일: 하는 중 + 5분 안에 실패한 것 (끝난 일은 사라짐)
   const items=[];
@@ -647,7 +648,10 @@ function debatesHTML(d,now){const Q=(Array.isArray(d.inbox)?d.inbox:[]).filter(i
     const head=`<div class="ic">${gh("chat",{s:34})}</div><div><div class="w">${esc(x.topic.slice(0,10))} · ${ago(x.mtime,now)}</div><div class="d">${esc(x.topic.replace(/^\d{4}-\d\d-\d\d_/,"").replace(/_/g," "))}</div>${x.summary?`<div class="tsum">${esc(x.summary)}</div>`:""}</div>`;
     return tCard("d:"+x.topic,"done",head,qs,w?`결정 ${w}`:qs.length?"결정 끝":"질문 전",`<div style="padding:4px 0">${noteLink(x.file,"결론 노트")}</div>${rows}`)});
   const c=document.getElementById("dbc");if(c)c.textContent=nw?`결정 기다림 ${nw}`:"";
-  return out.join("")||'<div class="empty">아직 토론 없음</div>'}
+  if(!out.length)return '<div class="empty">아직 토론 없음</div>';
+  const P=3,np=Math.ceil(out.length/P),pg=Math.min(window.__dpg||0,np-1);
+  const nav=np>1?`<div class="npgs">${Array.from({length:np},(_,i)=>`<button class="npg dpg${i===pg?" on":""}" data-p="${i}">${i+1}</button>`).join("")}</div>`:"";
+  return out.slice(pg*P,pg*P+P).join("")+nav}
 function reviewItems(d){const it=[];
   for(const n of d.notes||[])if((n.files||[])[0])it.push({k:"n:"+n.file,f:n.files[0],kind:"📝 노트",title:n.title,mt:n.mtime||0,fig:false});
   for(const x of d.debates||[])if(x.file)it.push({k:"d:"+x.topic,f:x.file,kind:"💬 토론",title:x.topic.replace(/^\d{4}-\d\d-\d\d_/,"").replace(/_/g," "),mt:x.mtime||0,fig:false});
