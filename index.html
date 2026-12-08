@@ -210,6 +210,7 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
 .npgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .npg{font:inherit;font-size:14px;font-weight:650;min-width:36px;height:36px;padding:0 10px;border-radius:12px;border:0;background:var(--soft);color:var(--ink);cursor:pointer}
 .npg.on{background:var(--accent);color:var(--onacc);box-shadow:none}
+.ipgs{align-items:center;margin:12px 0 4px}.ipgs .npg{min-width:44px;height:44px}.ipgs .npg[disabled]{opacity:.35;cursor:default}.ipgn{flex-basis:100%;font-size:12.5px;color:var(--mute)}
 .files{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .fbtn,.fullbtn{font:inherit;font-size:13px;font-weight:400;display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border:0;background:var(--accent);color:var(--onacc);border-radius:99px;cursor:pointer;max-width:100%;text-align:left;text-decoration:none}
 .fbtn svg,.fullbtn svg{width:16px;height:16px;flex:none}
@@ -651,7 +652,8 @@ function notesHTML(ns){ns=ns||[];if(!ns.length)return `<div class="empty">노트
   const nav=np>1?`<div class="npgs">${Array.from({length:np},(_,i)=>`<button class="npg${i===pg?" on":""}" data-p="${i}">${i+1}</button>`).join("")}</div>`:"";
   return rows+nav}
 document.addEventListener("click",e=>{const b=e.target.closest(".dpg");if(!b)return;e.stopImmediatePropagation();window.__dpg=+b.dataset.p;if(window.__d){document.getElementById("debates").innerHTML=debatesHTML(window.__d,window.__d.now);loadThumbs()}},true);
-document.addEventListener("click",e=>{const b=e.target.closest(".npg");if(!b||b.classList.contains("dpg"))return;window.__npg=+b.dataset.p;if(window.__d)document.getElementById("notes").innerHTML=notesHTML(window.__d.notes)});
+document.addEventListener("click",e=>{const b=e.target.closest(".ipg");if(!b||b.disabled)return;e.stopImmediatePropagation();window.__ipg=+b.dataset.p;ibRedraw();const c=document.getElementById("s-inbox");if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView()},true);   /* 맡긴 일 쪽 버튼 */
+document.addEventListener("click",e=>{const b=e.target.closest(".npg");if(!b||b.classList.contains("dpg")||b.classList.contains("ipg"))return;window.__npg=+b.dataset.p;if(window.__d)document.getElementById("notes").innerHTML=notesHTML(window.__d.notes)});
 
 function todoItems(d,now){   // 맡긴 일: 하는 중 + 5분 안에 실패한 것 (끝난 일은 사라짐)
   const items=[];
@@ -697,17 +699,23 @@ function inboxHTML(d){const now=d.now,A=(Array.isArray(d.inbox)?d.inbox:[]).filt
   const used=new Set(),cards=[];
   for(const i of todoItems(d,now)){const mt=x=>x.task&&String(x.task).replace(RRE,"")===i.desc,qs=Q.filter(mt),os=O.filter(mt);qs.concat(os).forEach(x=>used.add(x.n));
     const st=i.state==="running"?`하는 중 · ${dur(now-i.start)}째`:`실패 · ${ago(i.end||i.start,now)}`;
-    cards.push({w:qs.filter(isW).length,h:tCard("t:"+i.desc,i.state,`<div class="ic">${IC[i.state]||"•"}</div><div><div class="w">${esc(i.who)}</div><div class="d">${esc(i.desc||"(설명 없음)")}</div><div class="mute" style="font-size:13px">${st}</div></div>`,qs,"","",os)})}
+    cards.push({k:"t:"+i.desc,w:qs.filter(isW).length,h:tCard("t:"+i.desc,i.state,`<div class="ic">${IC[i.state]||"•"}</div><div><div class="w">${esc(i.who)}</div><div class="d">${esc(i.desc||"(설명 없음)")}</div><div class="mute" style="font-size:13px">${st}</div></div>`,qs,"","",os)})}
   const left=Q.filter(x=>!used.has(x.n)),byT={};   // 끝난 일의 질문: 답 기다리는 것이 있으면 그 일 카드로
   for(const x of left)if(x.task&&isW(x))(byT[x.task]=byT[x.task]||[]).push(x);
   for(const x of O)if(x.task&&!used.has(x.n))byT[x.task]=byT[x.task]||[];   // 끝난 일의 주문·결과도 그 일 카드로
   for(const [t,qs] of Object.entries(byT)){const all=left.filter(x=>x.task===t),os=oT(t);all.concat(os).forEach(x=>used.add(x.n));
-    cards.push({w:qs.length,h:tCard("t:"+t,"done",`<div class="ic">${IC.done}</div><div><div class="d">${esc(t.replace(RRE,""))}</div><div class="mute" style="font-size:13px">끝남${qs.length?" · 답을 기다려요":""}</div></div>`,all,"","",os)})}
+    cards.push({k:"t:"+t,w:qs.length,h:tCard("t:"+t,"done",`<div class="ic">${IC.done}</div><div><div class="d">${esc(t.replace(RRE,""))}</div><div class="mute" style="font-size:13px">끝남${qs.length?" · 답을 기다려요":""}</div></div>`,all,"","",os)})}
   const etc=Q.filter(x=>!used.has(x.n)),eo=O.filter(x=>!used.has(x.n));
-  if(eo.length)cards.push({w:0,h:tCard("t:주문","done",`<div class="ic">${gh("mail",{s:34})}</div><div><div class="d">맡긴 일 없는 주문</div></div>`,[],"","",eo)});
+  if(eo.length)cards.push({k:"t:주문",w:0,h:tCard("t:주문","done",`<div class="ic">${gh("mail",{s:34})}</div><div><div class="d">맡긴 일 없는 주문</div></div>`,[],"","",eo)});
   cards.sort((a,b)=>(b.w>0)-(a.w>0));
-  if(etc.length)cards.push({w:0,h:tCard("t:기타","done",`<div class="ic">${gh("mail",{s:34})}</div><div><div class="d">기타 질문</div><div class="mute" style="font-size:13px">맡긴 일과 묶이지 않은 질문</div></div>`,etc)});
-  return (cards.map(x=>x.h).join("")||'<div class="empty">지금 하는 일·답 기다리는 질문 없음</div>')+`<div><a class="iball" href="${RU}" target="_blank" rel="noopener">답장 편지함 전체 열기 →</a></div>`}
+  if(etc.length)cards.push({k:"t:기타",w:0,h:tCard("t:기타","done",`<div class="ic">${gh("mail",{s:34})}</div><div><div class="d">기타 질문</div><div class="mute" style="font-size:13px">맡긴 일과 묶이지 않은 질문</div></div>`,etc)});
+  /* 쪽 나누기 (D13, 2026-12-08): 8개씩. 보던 쪽은 기억, 새 일이 들어오면 1쪽으로 */
+  const IP=8,np=Math.max(1,Math.ceil(cards.length/IP)),ks=cards.map(x=>x.k);let S={};try{S=JSON.parse(localStorage.getItem("ibpg_v1")||"{}")}catch(_){}
+  let pg=+S.p||0;if(Array.isArray(S.ks)){const old=new Set(S.ks);if(ks.some(k=>!old.has(k)))pg=0}
+  if(window.__ipg!=null){pg=window.__ipg;window.__ipg=null}pg=Math.max(0,Math.min(pg,np-1));
+  try{localStorage.setItem("ibpg_v1",JSON.stringify({p:pg,ks}))}catch(_){}
+  const nav=np>1?`<div class="npgs ipgs"><button class="npg ipg" data-p="${pg-1}"${pg?"":" disabled"} aria-label="이전 쪽">‹ 이전</button>${Array.from({length:np},(_,i)=>`<button class="npg ipg${i===pg?" on":""}" data-p="${i}"${i===pg?' aria-current="page"':""}>${i+1}</button>`).join("")}<button class="npg ipg" data-p="${pg+1}"${pg<np-1?"":" disabled"} aria-label="다음 쪽">다음 ›</button><span class="ipgn">${pg+1} / ${np} 쪽 · 모두 ${cards.length}개</span></div>`:"";
+  return (cards.slice(pg*IP,pg*IP+IP).map(x=>x.h).join("")||'<div class="empty">지금 하는 일·답 기다리는 질문 없음</div>')+nav+`<div><a class="iball" href="${RU}" target="_blank" rel="noopener">답장 편지함 전체 열기 →</a></div>`}
 function debatesHTML(d,now){const Q=(Array.isArray(d.inbox)?d.inbox:[]).filter(isQ);let nw=0;
   const out=(d.debates||[]).map(x=>{const qs=Q.filter(q=>q.task==="토론:"+x.topic),w=qs.filter(isW).length;nw+=w;
     const rows=(x.todo||[]).map(t=>{const q=qs.find(q=>q.title==="할까요? "+t);
@@ -815,7 +823,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="96";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="97";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+"#"+GIST)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
