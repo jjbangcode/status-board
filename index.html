@@ -109,10 +109,23 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
 /* 팀 묶음 (2026-12-08 D9): 오케스트레이터 아래 실험팀·논문팀·대시보드팀·공용 */
 .faces .ftop{flex-basis:100%;display:flex;justify-content:center}
 .faces .ftop .f.of{width:auto}
-.faces .tmb{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 4px;border:1px dashed var(--brown);border-radius:14px;padding:5px 6px 6px;margin-top:2px}
-.faces .tmh{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:13px;font-weight:750;color:var(--ink)}
-.faces .tmh .ld{font-size:11px;font-weight:500;color:var(--mute);background:var(--soft);border-radius:99px;padding:1px 8px}
-.faces .tmh .cnt{margin-left:auto;font-size:11px;font-weight:700;color:var(--accent)}
+/* 조직도 (D10): 팀 4칸을 나란히, 칸 안에서 팀원은 위에서 아래로 한 줄에 하나 */
+.faces .tcols{flex-basis:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:start;position:relative;padding-top:14px}
+.faces .tcols::before{content:"";position:absolute;top:0;left:12.5%;right:12.5%;height:8px;border:1.5px solid var(--brown);border-bottom:0;opacity:.45;border-radius:6px 6px 0 0}
+.faces .tcols::after{content:"";position:absolute;top:-8px;left:50%;height:8px;border-left:1.5px solid var(--brown);opacity:.45}
+.faces .tmb{display:flex;flex-direction:column;gap:4px;border:1px dashed var(--brown);border-radius:12px;padding:6px 6px 8px;min-width:0}
+.faces .tmh{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:13px;font-weight:750;color:var(--ink);padding-bottom:5px;margin-bottom:2px;border-bottom:1px dashed var(--line)}
+.faces .tmh .ld{font-size:11px;font-weight:500;color:var(--mute);background:var(--soft);border-radius:99px;padding:1px 7px;white-space:nowrap}
+.faces .tmh .cnt{font-size:11px;font-weight:700;color:var(--accent)}
+.faces .tmb .f{flex-direction:row;align-items:center;width:auto;gap:6px;text-align:left;font-size:12px;min-width:0}
+.faces .tmb .f .aimg,.faces .tmb .f .gh{width:36px;height:36px;flex:none;margin:0}
+.faces .tmb .mn{display:flex;flex-direction:column;align-items:flex-start;min-width:0;word-break:keep-all}
+.faces .tmb .tt{font-size:10px;padding:0 5px;margin-top:2px;min-height:14px;line-height:14px}
+.faces .tmb .f.on::before{top:50%;left:-2px;margin:-20px 0 0 0;width:40px;height:40px}
+.faces .tmb .f:not(.on)::after{top:-2px;right:auto;left:30px}
+@media (max-width:560px){.faces .tcols{gap:3px}.faces .tmb{padding:5px 3px 6px;gap:6px}.faces .tmh{font-size:11.5px;align-items:center;text-align:center}.faces .tmh .ld{font-size:9.5px;padding:1px 4px;white-space:normal}.faces .tmh .cnt{font-size:9.5px}
+  .faces .tmb .f{flex-direction:column;gap:1px;text-align:center;font-size:10.5px}.faces .tmb .mn{align-items:center}.faces .tmb .f .aimg,.faces .tmb .f .gh{width:30px;height:30px}
+  .faces .tmb .f.on::before{top:0;left:50%;margin:-2px 0 0 -17px;width:34px;height:34px}.faces .tmb .f:not(.on)::after{left:auto;right:4px;top:-2px}.faces .tmb .tt{font-size:9.5px;padding:0 4px}}
 /* 에이전트 연결 그래프 (2026-11-24) */
 #s-faces h2{display:flex;align-items:center;gap:6px}
 .vbtn{margin-left:auto;font:inherit;font-size:12.5px;font-weight:400;border:0;background:var(--accent);color:var(--onacc);border-radius:99px;padding:5px 12px;cursor:pointer;white-space:nowrap}
@@ -128,6 +141,7 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
 .ag-g .nd .bx{fill:transparent;stroke:none}
 .ag-g .nd text{fill:var(--mute);font-size:13px;font-weight:600}
 .ag-g.nar .nd text{font-size:14.5px}
+.ag-g .nd text.nmt{font-size:14px}.ag-g.nar .nd text.nmt{font-size:12px}.ag-g.nar .nd text.tm{font-size:10px}.ag-g.nar .tmt{font-size:13px}.ag-g.nar .ldt{font-size:9px}.ag-g.nar .tcn{font-size:10px}
 .ag-g .nd.on{opacity:1}
 .ag-g .nd.on .bx{stroke:none}
 .ag-g .nd.on .ic{transform-box:fill-box;transform-origin:center;animation:float 2.4s ease-in-out infinite}
@@ -559,18 +573,18 @@ function facesHTML(ag){const D=window.__d||{},G=D.guard||{state:"off"},now=D.now
   const NM={};for(const [id,nm] of TEAM)NM[id]=nm;
   const one=id=>{const nm=NM[id]||NAME[id]||id;const r=ag.filter(a=>(a.role===id||a.agent===id)&&a.state==="running").sort((a,b)=>a.start-b.start)[0];
     const on=id==="compute-manager"?(G.state!=="off"||!!r):!!r,st=r?r.start:null;
-    return [on,`<div class="f${IMG[id]?" of":""} ${on?"on":""}"><span class="tt${st?"":" no"}">${st?tm(now-st):"&nbsp;"}</span>${IMG[id]?agImg(id,on):on?runner(id):sprite(id)}<span>${nm}</span></div>`]};
-  return head+TEAMS.map(T=>{const fs=T.ids.map(one),n=fs.filter(x=>x[0]).length;
-    return `<div class="tmb"><div class="tmh">${T.t}${T.lead?`<span class="ld">팀장: ${T.lead}</span>`:""}${n?`<span class="cnt">${n}명 일하는 중</span>`:""}</div>${fs.map(x=>x[1]).join("")}</div>`}).join("")}
+    return [on,`<div class="f${IMG[id]?" of":""} ${on?"on":""}">${IMG[id]?agImg(id,on):on?runner(id):sprite(id)}<span class="mn"><span>${nm}</span>${st?`<span class="tt">${tm(now-st)}</span>`:""}</span></div>`]};
+  return head+`<div class="tcols">`+TEAMS.map(T=>{const fs=T.ids.map(one),n=fs.filter(x=>x[0]).length;
+    return `<div class="tmb"><div class="tmh">${T.t}${T.lead?`<span class="ld">팀장: ${T.lead}</span>`:""}${n?`<span class="cnt">${n}명 일하는 중</span>`:""}</div>${fs.map(x=>x[1]).join("")}</div>`}).join("")+`</div>`}
 /* ── 에이전트 연결 그래프 (2026-12-08 D9): 오케스트레이터 → 팀 묶음(팀 이름·팀장 자리) → 팀원. 일하는 노드는 진하게+맥박, 일하는 팀으로 가는 선은 흐르는 점선 ── */
 const AGL={orchestrator:["orchestrator","오케스트레이터"],user:["user","사용자"]};for(const [id,nm] of TEAM)AGL[id]=[id,nm];
-const AGLAY={wide:{W:900,cols:6,rh:92,ic:44,orch:96},narrow:{W:360,cols:3,rh:80,ic:34,orch:84}};
-function agLay(mode){const L=AGLAY[mode],bx=24,bw=L.W-bx-6,cw=bw/L.cols,P={},B=[];let y=L.orch+8;
-  P.orchestrator=[L.W/2,L.orch/2];
-  for(const T of TEAMS){const ids=T.t==="공용"?[...T.ids,"user"]:T.ids,rows=Math.ceil(ids.length/L.cols),hy=y+18;
-    ids.forEach((id,i)=>{P[id]=[bx+cw*(i%L.cols)+cw/2,hy+16+L.rh*Math.floor(i/L.cols)+L.rh/2]});
-    const bh=34+rows*L.rh;B.push({T,ids,x:bx,y,w:bw,h:bh,hy});y+=bh+12}
-  return {P,B,W:L.W,H:Math.ceil(y),w:cw-6,h:L.rh-6,ic:L.ic,orch:L.orch}}
+const AGLAY={wide:{W:900,ic:40,rh:58,orch:96,hd:62,side:false},narrow:{W:330,ic:32,rh:74,orch:80,hd:58,side:true}};   /* side:false = 아이콘 왼쪽·이름 오른쪽, true = 아이콘 위·이름 아래 (좁은 칸) */
+function agLay(mode){const L=AGLAY[mode],gap=mode==="narrow"?4:10,cw=(L.W-gap*5)/4,P={},B=[];const top=L.orch+18;
+  P.orchestrator=[L.W/2,L.orch/2];let H=0;
+  TEAMS.forEach((T,j)=>{const ids=T.t==="공용"?[...T.ids,"user"]:T.ids,x=gap+j*(cw+gap);
+    ids.forEach((id,i)=>{P[id]=[x+cw/2,top+L.hd+L.rh*i+L.rh/2]});
+    const bh=L.hd+ids.length*L.rh+6;B.push({T,ids,x,y:top,w:cw,h:bh});H=Math.max(H,top+bh+8)});
+  return {P,B,W:L.W,H:Math.ceil(H),w:cw-6,h:L.rh-6,ic:L.ic,orch:L.orch,hd:L.hd,side:L.side,top}}
 function agOn(D){const ag=D.agents||[],G=D.guard||{state:"off"},o=D.orchestrator||{},now=D.now||Date.now()/1000,on={};
   for(const a of ag)if(a.state==="running"){const id=a.role&&AGL_IDS.has(a.role)?a.role:a.agent;if(!on[id]||a.start<on[id])on[id]=a.start||now}
   if(G.state&&G.state!=="off"&&!on["compute-manager"])on["compute-manager"]=-1;
@@ -583,20 +597,24 @@ function agIcon(id,s,x,y,on){const v=IMG[id]?orchSvg(s,on,id):id==="user"?gh("ba
 function graphHTML(D,mode){const L=agLay(mode),P=L.P,w=L.w,h=L.h,now=D.now||Date.now()/1000,on=agOn(D),nar=mode==="narrow";
   const isOn=k=>AGL[k][0] in on;
   const tm=s=>{s=Math.max(0,Math.round(s));return s<60?s+"초":s<3600?Math.floor(s/60)+"분":Math.floor(s/3600)+"시간"};
-  const [ox,oy]=P.orchestrator,ob=L.orch-2,spx=11;
+  const [ox,oy]=P.orchestrator,ob=L.orch-2,my=L.top-9;
   const arrow=(x,y,ang,act)=>`<path class="ah${act?" on":""}" d="M0 0L-9 -5L-9 5Z" transform="translate(${x} ${y}) rotate(${ang})"/>`;
-  const edges=L.B.map(b=>{const act=isOn("orchestrator")||b.ids.some(isOn);
-    return `<path class="eg${act?" flow":""}" d="M${ox} ${ob}V${ob+5}H${spx}V${b.hy}H${b.x-7}"/>`+arrow(b.x,b.hy,0,act)}).join("");
+  const edges=L.B.map(b=>{const act=isOn("orchestrator")||b.ids.some(isOn),cx=b.x+b.w/2;
+    return `<path class="eg${act?" flow":""}" d="M${ox} ${ob}V${my}H${cx}V${b.y-7}"/>`+arrow(cx,b.y,90,act)}).join("");
   const cu=P["codex-reviewer"],us=P.user,cuAct=isOn("codex-reviewer");
-  const cuE=`<path class="eg${cuAct?" flow":""}" d="M${cu[0]+w/2-8} ${cu[1]}H${us[0]-w/2+1}"/>`+arrow(us[0]-w/2+8,us[1],0,cuAct);
-  const boxes=L.B.map(b=>{const n=b.ids.filter(isOn).length,tx=b.x+12,tw=b.T.t.length*15,lx=tx+tw+8,lt=b.T.lead?"팀장: "+b.T.lead:"",lw=lt.length*11+6;
-    return `<rect class="sbx" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="16"/><text class="tmt" x="${tx}" y="${b.hy+5}">${esc(b.T.t)}</text>`+
-     (lt?`<rect class="ldb" x="${lx}" y="${b.hy-9}" width="${lw}" height="18" rx="9"/><text class="ldt" x="${lx+lw/2}" y="${b.hy+4}" text-anchor="middle">${esc(lt)}</text>`:"")+
-     (n?`<text class="tcn" x="${b.x+b.w-10}" y="${b.hy+4}" text-anchor="end">${n}명 일하는 중</text>`:"")}).join("");
-  const node=k=>{const [id,nm]=AGL[k],[cx,cy]=P[k],x=cx-w/2,y=cy-h/2,o=isOn(k),st=on[id],ic=L.ic;
-    const tt=o?(st>0?tm(now-st)+"째":"일하는 중"):"",ty=y+ic+15;
-    return `<g class="nd${o?" on":""}${id==="user"?" usr":""}"><title>${esc(nm)}${o?" · 일하는 중":""}</title><rect class="hl" x="${x}" y="${y}" width="${w}" height="${h}" rx="22"/><rect class="bx" x="${x}" y="${y}" width="${w}" height="${h}" rx="22"/><g class="ic">${agIcon(id,ic,cx-ic/2,y,!!o)}</g><text x="${cx}" y="${ty}" text-anchor="middle">${esc(nm)}</text>${tt?`<text class="tm" x="${cx}" y="${ty+15}" text-anchor="middle">${tt}</text>`:""}</g>`};
-  return `<svg class="ag-g${nar?" nar":""}" viewBox="0 0 ${L.W} ${L.H}" role="img" aria-label="에이전트 팀 구조 그래프">`+
+  const cuE=L.side?"":`<path class="eg${cuAct?" flow":""}" d="M${cu[0]-w/2+L.ic/2+3} ${cu[1]+L.ic/2+2}V${us[1]-L.ic/2-8}"/>`+arrow(cu[0]-w/2+L.ic/2+3,us[1]-L.ic/2-1,90,cuAct);
+  const boxes=L.B.map(b=>{const n=b.ids.filter(isOn).length,c=b.x+b.w/2,lt=b.T.lead?"팀장: "+b.T.lead:"",fs=nar?9:11,lw=Math.min(b.w-4,lt.length*fs*.92+8);
+    return `<rect class="sbx" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12"/><text class="tmt" x="${c}" y="${b.y+19}" text-anchor="middle">${esc(b.T.t)}</text>`+
+     (lt?`<rect class="ldb" x="${c-lw/2}" y="${b.y+25}" width="${lw}" height="16" rx="8"/><text class="ldt" x="${c}" y="${b.y+37}" text-anchor="middle">${esc(lt)}</text>`:"")+
+     (n?`<text class="tcn" x="${c}" y="${b.y+(nar?53:55)}" text-anchor="middle">${n}명 일하는 중</text>`:"")}).join("");
+  const node=k=>{const [id,nm]=AGL[k],[cx,cy]=P[k],o=isOn(k),st=on[id],ic=L.ic,isO=k==="orchestrator";
+    const tt=o?(st>0?tm(now-st)+"째":"일하는 중"):"";let x,y,icx,lab;
+    if(isO||L.side){x=cx-w/2;y=cy-h/2;icx=cx-ic/2;const ls=isO?[nm]:nm.split(" "),fs=isO?14:12,ty=y+ic+13;
+      lab=ls.map((t,i)=>`<text class="${isO?"":"nmt"}" x="${cx}" y="${ty+i*fs}" text-anchor="middle">${esc(t)}</text>`).join("")+(tt?`<text class="tm" x="${cx}" y="${ty+ls.length*fs}" text-anchor="middle">${tt}</text>`:"");if(isO){x=cx-60;}}
+    else{x=cx-w/2;y=cy-h/2;icx=x+4;const tx=icx+ic+8;lab=`<text class="nmt" x="${tx}" y="${cy+(tt?-1:5)}">${esc(nm)}</text>`+(tt?`<text class="tm" x="${tx}" y="${cy+14}">${tt}</text>`:"")}
+    const bw=isO?120:w;
+    return `<g class="nd${o?" on":""}${id==="user"?" usr":""}"><title>${esc(nm)}${o?" · 일하는 중":""}</title><rect class="hl" x="${x}" y="${y}" width="${bw}" height="${h}" rx="12"/><rect class="bx" x="${x}" y="${y}" width="${bw}" height="${h}" rx="12"/><g class="ic">${agIcon(id,ic,icx,isO||L.side?y:cy-ic/2,!!o)}</g>${lab}</g>`};
+  return `<svg class="ag-g${nar?" nar":""}" viewBox="0 0 ${L.W} ${L.H}" role="img" aria-label="에이전트 팀 조직도">`+
    boxes+edges+cuE+Object.keys(P).map(node).join("")+`</svg>`}
 const AGMQ=window.matchMedia?matchMedia("(max-width:768px)"):{matches:false};
 /* 2026-12-08 D11: 팀 구조 그래프는 휴대폰에서도 세로 ~810px → 좁은 화면도 기본이 그래프. 옛 "아이콘" 선택(agview_n)은 버리고 새 키로 시작. 화면 폭별로 따로 기억 */
@@ -787,7 +805,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="94";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="95";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+"#"+GIST)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
