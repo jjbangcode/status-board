@@ -599,9 +599,9 @@ function agLay(mode){const L=AGLAY[mode],g=L.gap,u=(L.W-g*5)/4,P={},B=[],TG={},N
   for(const F of GF){const T=TEAMS.find(t=>t.t===F.t),nc=Math.max(1,Math.round(F.u-.4)),bw=F.u*u+(nc-1)*g,sc=bw/nc;let mr=0;
     for(const [id,r,c,tag] of F.n){P[id]=[x+sc*c+sc/2,top+L.hd+L.rh*r+L.rh/2];NW[id]=sc-4;if(tag)TG[id]=tag;mr=Math.max(mr,r)}
     const bh=L.hd+(mr+1)*L.rh+6;B.push({T,F,ids:F.n.map(n=>n[0]),x,y:top,w:bw,h:bh,sc});bot=Math.max(bot,top+bh);x+=bw+g}
-  const cy0=bot+34,CT=TEAMS.find(t=>t.t==="공용");B.push({T:CT,F:{e:[]},ids:["codex-reviewer","user"],x:g,y:cy0,w:L.W-2*g,h:L.hd*0+30+L.crow,sc:u,common:true});
-  P["codex-reviewer"]=[L.W*0.36,cy0+30+L.crow/2];P.user=[L.W*0.64,cy0+30+L.crow/2];NW["codex-reviewer"]=NW.user=u-4;
-  return {P,B,TG,NW,W:L.W,H:Math.ceil(cy0+30+L.crow+8),w:u-6,h:L.nh,ic:L.ic,orch:L.orch,hd:L.hd,fs:L.fs,split:L.split,top,bus:bot+16,g}}
+  const cy0=bot+34,CT=TEAMS.find(t=>t.t==="공용");B.push({T:CT,F:{e:[]},ids:["codex-reviewer","user"],x:g,y:cy0,w:L.W-2*g,h:30+2*L.crow,sc:u,common:true});
+  P["codex-reviewer"]=[L.W/2,cy0+30+L.crow/2];P.user=[L.W/2,cy0+30+L.crow*1.5];   /* 공용도 한 줄에 한 명 (D10) */NW["codex-reviewer"]=NW.user=u-4;
+  return {P,B,TG,NW,W:L.W,H:Math.ceil(cy0+30+2*L.crow+8),w:u-6,h:L.nh,ic:L.ic,orch:L.orch,hd:L.hd,fs:L.fs,split:L.split,top,bus:bot+16,g}}
 function agOn(D){const ag=D.agents||[],G=D.guard||{state:"off"},o=D.orchestrator||{},now=D.now||Date.now()/1000,on={};
   for(const a of ag)if(a.state==="running"){const id=a.role&&AGL_IDS.has(a.role)?a.role:a.agent;if(!on[id]||a.start<on[id])on[id]=a.start||now}
   if(G.state&&G.state!=="off"&&!on["compute-manager"])on["compute-manager"]=-1;
@@ -630,7 +630,7 @@ function graphHTML(D,mode){const L=agLay(mode),P=L.P,w=L.w,h=L.h,now=D.now||Date
    const [ex0,ey]=P["experiment-auditor"],eb=L.B[0],erx=eb.x+eb.w-5,a1=act||isOn("experiment-auditor");const cxa=AXI("codex-reviewer");E.push(pth(`M${ex0+WW("experiment-auditor")/2-4} ${ey}H${erx}V${bus}H${cxa}V${ct-7}`,a1));   /* 실험 감사 오른쪽으로 나와 칸 가장자리로 내려감 (문헌 추적을 안 지나게) */
    const [jx,jy]=P["journal-checker"],pb=L.B[1],gx=pb.x+pb.w+L.g/2,a2=act||isOn("journal-checker");E.push(pth(`M${jx+WW("journal-checker")/2} ${jy}H${gx}V${bus}H${cxa}`,a2));
    E.push(arrow(cxa,ct,90,a1||a2));
-   const [ux,uy]=P.user;E.push(pth(`M${cx+WW("user")/2-6} ${cy}H${ux-WW("user")/2-7}`,act)+arrow(ux-WW("user")/2,uy,0,act))}
+   const ua=AXI("user"),cua=AXI("codex-reviewer");E.push(pth(`M${cua} ${cy+hh}V${P.user[1]-hh-7}`,act)+arrow(ua,P.user[1]-hh,90,act))}
   const boxes=L.B.map(b=>{const n=b.ids.filter(isOn).length,c=b.x+b.w/2,lt=b.T.lead?"팀장: "+b.T.lead:"",fs=nar?9:11,lw=Math.min(b.w-4,lt.length*fs*.92+8);
     if(b.common)return `<rect class="sbx" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12"/><text class="tmt" x="${b.x+10}" y="${b.y+19}">${esc(b.T.t)}</text>`+(n?`<text class="tcn" x="${b.x+b.w-10}" y="${b.y+19}" text-anchor="end">${n}명 일하는 중</text>`:"");
     return `<rect class="sbx" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12"/><text class="tmt" x="${c}" y="${b.y+19}" text-anchor="middle">${esc(b.T.t)}</text>`+
@@ -858,7 +858,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="100";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="101";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+"#"+GIST)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
