@@ -329,6 +329,12 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
 .au .pb[disabled]{background:var(--soft);color:var(--mute);cursor:default}
 .au audio{grid-column:1/-1;width:100%;height:36px}
 .au .nw{display:inline-block;margin-right:6px;font-size:11px;font-weight:750;letter-spacing:.04em;padding:1px 7px;border-radius:99px;background:#553E8A;color:#fff;vertical-align:1px}
+/* D12 발표자료 카드 */
+.slgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.slc{margin:0;border:1px solid var(--line);border-radius:12px;padding:6px;background:var(--card);min-width:0}
+.slc .ibthumb{width:100%;margin:0;aspect-ratio:3/4;object-fit:contain}
+.slc figcaption{font-size:12.5px;font-weight:650;margin-top:4px;overflow-wrap:anywhere}
+.slc .fullbtn{margin-top:4px;font-size:12px}
 </style></head>
 <body>
 <nav class="rail" aria-label="바로가기">
@@ -348,6 +354,7 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
   <section class="card" id="s-faces"><h2><i class="hi" data-gh="team"></i>지금 일하는 에이전트<button id="vbtn" class="vbtn" type="button">아이콘으로 보기</button></h2><div id="agraph" class="agraph"></div><div id="faces" class="faces" hidden></div></section>
   <section class="card" id="s-inbox"><h2><i class="hi" data-gh="mail"></i>맡긴 일 · 받은 편지함<span id="ibc"></span></h2><div class="sub">카드를 누르면 그 일의 주문·질문이 펼쳐져요 · [결과] 를 누르면 답이 보여요 · 질문은 답하면 "지난 답" 으로 들어가요 · 질문 그림은 답장 편지함에서</div><div id="inbox" class="list"></div></section>
   <section class="card" id="s-debate"><h2><i class="hi" data-gh="chat"></i>토론 · 결정<span id="dbc"></span></h2><div class="sub">토론을 누르면 할 일마다 "할까요?" 가 보여요 · 답 버튼 = 답장 편지함</div><div id="debates" class="list"></div></section>
+  <section class="card" id="s-slides"><h2><i class="hi" data-gh="image"></i>발표자료<span id="slc"></span></h2><div class="sub">발표용 쉬운 그림 · 그림을 누르면 크게 보여요 · [확대] = 새 창에서 두 손가락으로 확대</div><div id="slides" class="slgrid"></div></section>
   <section class="card" id="s-cal"><h2><i class="hi" data-gh="hour"></i>📅 달력 · 한 일</h2><div class="sub">점 색 = 무엇을 위한 일인지 · 위 범례를 누르면 그것만 보여요 · 날짜를 누르면 그날 한 일이 펼쳐져요</div><div id="cal"></div></section>
   <section class="card" id="s-figs"><h2><i class="hi" data-gh="brush"></i>논문 그림 (최종본)</h2><div class="sub">"그림 보기" 를 누르면 그림이 열려요 · 말풍선 아이콘 = 한국어 설명판 (두 손가락으로 확대)</div><div id="pfigs" class="list"></div></section>
   <section class="card" id="s-audio"><h2><i class="hi" data-gh="note"></i>🎧 유사 논문 음성 해설</h2><div class="sub">NotebookLM 이 논문 한 편씩 한국어로 풀어 준 대화 · ▶ 를 누르면 바로 들려요</div><div id="audio" class="list"><div class="mute">불러오는 중…</div></div></section>
@@ -656,6 +663,8 @@ function todoItems(d,now){   // 맡긴 일: 하는 중 + 5분 안에 실패한 �
   return [...run,...rest]}
 
 function xBtn(x){return x&&UP.has(x.board)?`<button class="fullbtn xbtn" data-f="${esc(x.board)}" title="${esc(x.title||"설명")}" aria-label="${esc(x.figure)} 설명">${gl("bubble",18)}</button>`:""}   // 설명판이 올라간 그림만 아이콘
+function slidesHTML(ss){ss=Array.isArray(ss)?ss:[];const c=document.getElementById("slc");if(c)c.textContent=ss.length?" ("+ss.length+")":"";
+  return ss.map(x=>{const on=UP.has(x.file);return `<figure class="slc">${on?`<img class="ibthumb" data-f="${esc(x.file)}" alt="${esc(x.name)}" loading="lazy">`:`<div class="mute" style="font-size:12px;padding:20px 0;text-align:center">올리는 중…</div>`}<figcaption>${esc(x.name)}</figcaption>${on?`<button class="fullbtn" data-f="${esc(x.file)}">${gl("doc")} 확대</button>`:""}</figure>`}).join("")||`<div class="empty">발표 그림 없음</div>`}
 function pfigsHTML(ps,now,xs){xs=xs||[];const X={};for(const x of xs)X[x.figure]=x;const names=new Set((ps||[]).map(p=>p.name));
   const extra=xs.filter(x=>!names.has(x.figure)&&UP.has(x.board)).map(x=>`<div class="note" style="padding:8px 0"><div class="t">${gh("bubble",{s:26})} ${esc(x.figure)} ${xBtn(x)} ${x.source_file?`<button class="fullbtn${UP.has(x.source_file)?"":" off"}" data-f="${esc(x.source_file)}">${UP.has(x.source_file)?gl("doc")+" 원본 (확대)":"원본 올리는 중"}</button>`:""} <span class="mute" style="font-size:12px">${esc(x.title||"설명판만")}</span></div></div>`);
   return (ps||[]).map(p=>{const on=UP.has(p.file),onf=p.file_full&&UP.has(p.file_full);
@@ -769,6 +778,7 @@ function render(d){window.__d=d;UP=new Set(d.uploaded||[]);FG=d.files_gist||"";
   document.getElementById("review").innerHTML=reviewHTML(d,now);
   document.getElementById("pfigs").innerHTML=pfigsHTML(d.paper_figs,now,d.explain);
   {const e=document.getElementById("debates");if(e)e.innerHTML=debatesHTML(d,now);}
+  {const e=document.getElementById("slides");if(e){const h=slidesHTML(d.slides);if(e.__h!==h){e.innerHTML=h;e.__h=h}loadThumbs()}}
   requestAnimationFrame(()=>document.querySelectorAll(".mq").forEach(m=>{const o=m.firstElementChild.scrollWidth-m.clientWidth;
     m.classList.toggle("go",o>2);if(o>2){m.style.setProperty("--d",-o+"px");m.style.setProperty("--t",Math.max(4,o/12+3)+"s")}}));
   document.getElementById("agents").innerHTML=ag.length?ag.slice(0,3).map(a=>`<div class="item"><span class="dot ${a.state}"></span><div><div><span class="tag">${esc(NAME[a.agent]||a.agent)}</span> ${esc(a.desc)}</div><div class="mute">${ST[a.state]||a.state} · ${a.end?dur(a.end-a.start)+" 걸림":dur(now-a.start)+"째"} · ${ago(a.start,now)} 시작</div>${filesHTML(a.files)}</div></div>`).join(""):`<div class="empty">아직 맡긴 일 없음</div>`;
@@ -805,7 +815,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="95";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="96";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+"#"+GIST)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
