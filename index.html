@@ -106,6 +106,13 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
 .faces .f.of{width:48px}
 .faces .tt{font-size:11px;font-weight:750;color:var(--onacc);background:var(--accent);border-radius:99px;padding:0 6px;min-height:16px;line-height:16px;white-space:nowrap}
 .faces .tt:empty,.faces .tt.no{background:none}
+/* 팀 묶음 (2026-12-08 D9): 오케스트레이터 아래 실험팀·논문팀·대시보드팀·공용 */
+.faces .ftop{flex-basis:100%;display:flex;justify-content:center}
+.faces .ftop .f.of{width:auto}
+.faces .tmb{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 4px;border:1px dashed var(--brown);border-radius:14px;padding:5px 6px 6px;margin-top:2px}
+.faces .tmh{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:13px;font-weight:750;color:var(--ink)}
+.faces .tmh .ld{font-size:11px;font-weight:500;color:var(--mute);background:var(--soft);border-radius:99px;padding:1px 8px}
+.faces .tmh .cnt{margin-left:auto;font-size:11px;font-weight:700;color:var(--accent)}
 /* 에이전트 연결 그래프 (2026-11-24) */
 #s-faces h2{display:flex;align-items:center;gap:6px}
 .vbtn{margin-left:auto;font:inherit;font-size:12.5px;font-weight:400;border:0;background:var(--accent);color:var(--onacc);border-radius:99px;padding:5px 12px;cursor:pointer;white-space:nowrap}
@@ -134,6 +141,7 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
 .ag-g .tg{fill:var(--accent)}.ag-g .tgt{fill:#fff;font-size:10.5px;font-weight:750}
 .ag-g .sec{fill:var(--mute);font-size:12px;font-weight:700}
 .ag-g .sbx{fill:none;stroke:var(--brown);stroke-dasharray:3 5;opacity:.6}
+.ag-g .tmt{fill:var(--ink);font-size:14px;font-weight:750}.ag-g .ldb{fill:var(--soft);stroke:var(--brown);stroke-opacity:.35}.ag-g .ldt{fill:var(--mute);font-size:11px;font-weight:500}.ag-g .tcn{fill:var(--accent);font-size:11px;font-weight:700}
 @keyframes agflow{to{stroke-dashoffset:-13}}
 @keyframes agpulse{0%{opacity:.10;transform:scale(1)}100%{opacity:0;transform:scale(1.08,1.35)}}
 @media (prefers-reduced-motion:reduce){.ag-g .eg.flow,.ag-g .nd.on .hl{animation:none!important}.ag-g .nd.on .hl{opacity:.5}}
@@ -387,7 +395,7 @@ function ghCore(face,hat){hat=hat||"#B9A6E8";const eyes=face==="sad"?`<path d="M
   `<rect x="10" y="16.5" width="33" height="7.5" rx="3.75" fill="#fff" stroke="#E2DDF3" stroke-width="1.6"/><circle cx="41" cy="5" r="3.8" fill="#fff" stroke="#E2DDF3" stroke-width="1.6"/>`+
   eyes+`<ellipse cx="17.5" cy="38.6" rx="3" ry="1.9" fill="#F6A9C0" opacity=".85"/><ellipse cx="38.5" cy="38.6" rx="3" ry="1.9" fill="#F6A9C0" opacity=".85"/>`+
   (face==="sad"?`<path d="M26 40.2q2-1.8 4 0" fill="none" stroke="${GI}" stroke-width="1.6" stroke-linecap="round"/><path d="M39.5 35.5c-1 1.6-1.6 2.6-1.6 3.3a1.6 1.6 0 0 0 3.2 0c0-.7-.6-1.7-1.6-3.3z" fill="#8EC5F0"/>`:`<path d="M26 37.6q2 2.6 4 0" fill="none" stroke="${GI}" stroke-width="1.6" stroke-linecap="round"/>`)}
-const HAT={"code-writer":"#6F9BD1","code-checker":"#4FA89C","compute-manager":"#8C97A6","results-analyst":"#58A55C","figure-maker":"#F0A0B8","note-writer":"#8FD0E8","research-advisor":"#3F6FA8","paper-writer":"#A8475C","codex-reviewer":"#D4C24A","session-recorder":"#8B6B4F","debate-moderator":"#8564B8","review-panel":"#B24FA6","html-publisher":"#C5DE7A","token-watcher":"#4A4A55","journal-checker":"#C9843A","dashboard-auditor":"#5B8DB8","dashboard-fixer":"#D9774B","orchestrator":"#6B5FC7"};
+const HAT={"code-writer":"#6F9BD1","code-checker":"#4FA89C","compute-manager":"#8C97A6","results-analyst":"#58A55C","figure-maker":"#F0A0B8","note-writer":"#8FD0E8","research-advisor":"#3F6FA8","paper-writer":"#A8475C","codex-reviewer":"#D4C24A","session-recorder":"#8B6B4F","debate-moderator":"#8564B8","review-panel":"#B24FA6","html-publisher":"#C5DE7A","token-watcher":"#4A4A55","journal-checker":"#C9843A","dashboard-auditor":"#5B8DB8","dashboard-fixer":"#D9774B","figure-auditor":"#E07FA0","experiment-auditor":"#6A8F4E","literature-tracker":"#4F7FB8","orchestrator":"#6B5FC7"};
 const HATK={wand:HAT.orchestrator,code:HAT["code-writer"],mag:HAT["code-checker"],gear:HAT["compute-manager"],chart:HAT["results-analyst"],brush:HAT["figure-maker"],note:HAT["note-writer"],pen:HAT["paper-writer"],check:HAT["codex-reviewer"],chat:HAT["debate-moderator"],star:HAT["review-panel"],coin:HAT["token-watcher"],monitor:"#5C8FBF",hour:"#9A7FC9",ok:"#58A55C",x:"#C05A6E",q:"#8C97A6",image:"#F0A0B8",doc:"#6F9BD1",phone:"#4FA89C",bubble:"#E0A92E"};
 function gh(k,o){o=o||{};const s=o.s||28,c="gh "+(o.cls||"");
   if(k==="team")return `<svg class="${c}" width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(-1 20) scale(.6)">${ghCore(0,"#6F9BD1")}</g><g transform="translate(29 22) scale(.6)">${ghCore(0,"#58A55C")}</g><g transform="translate(12 6) scale(.7)">${ghCore(0,"#B24FA6")}</g></svg>`;
@@ -479,8 +487,8 @@ function pet(id,o){o=o||{};const s=o.s||40;return `<svg class="gh ${o.cls||""}" 
 function gl(k,s){return `<svg class="gl" width="${s||16}" height="${s||16}" viewBox="39 39 24 24" aria-hidden="true">${GP[k]||GP.doc}</svg>`}
 document.querySelectorAll("[data-gh]").forEach(e=>{e.innerHTML=gh(e.dataset.gh,{s:+(e.dataset.s||28),cls:e.dataset.cls||""})});
 document.querySelectorAll("[data-gl]").forEach(e=>{e.outerHTML=gl(e.dataset.gl)});
-const AGP={"orchestrator":"wand","code-writer":"code","code-checker":"mag","compute-manager":"gear","results-analyst":"chart","figure-maker":"brush","note-writer":"note","research-advisor":"mag","paper-writer":"pen","codex-reviewer":"check","session-recorder":"note","debate-moderator":"chat","review-panel":"star","html-publisher":"code","token-watcher":"coin","journal-checker":"check","dashboard-auditor":"mag","dashboard-fixer":"gear"};
-const NAME={"code-writer":"코드 작성","code-checker":"코드 점검","compute-manager":"계산 조절","research-advisor":"문헌 검증","paper-writer":"논문 초안","results-analyst":"결과 분석","html-publisher":"노트 HTML","figure-maker":"그래프","note-writer":"실험노트","codex-reviewer":"Codex 검토","session-recorder":"기록","debate-moderator":"토론","review-panel":"심사 패널","token-watcher":"토큰 감시","journal-checker":"저널 형식","dashboard-auditor":"대시보드 감사","dashboard-fixer":"대시보드 수정","general":"일반","general-purpose":"일반","Explore":"탐색","fork":"분기","orchestrator":"오케스트레이터"};
+const AGP={"orchestrator":"wand","code-writer":"code","code-checker":"mag","compute-manager":"gear","results-analyst":"chart","figure-maker":"brush","note-writer":"note","research-advisor":"mag","paper-writer":"pen","codex-reviewer":"check","session-recorder":"note","debate-moderator":"chat","review-panel":"star","html-publisher":"code","token-watcher":"coin","journal-checker":"check","dashboard-auditor":"mag","dashboard-fixer":"gear","figure-auditor":"check","experiment-auditor":"mag","literature-tracker":"doc"};
+const NAME={"code-writer":"코드 작성","code-checker":"코드 점검","compute-manager":"계산 조절","research-advisor":"문헌 검증","paper-writer":"논문 초안","results-analyst":"결과 분석","html-publisher":"노트 HTML","figure-maker":"그래프","note-writer":"실험노트","codex-reviewer":"Codex 검토","session-recorder":"기록","debate-moderator":"토론","review-panel":"심사 패널","token-watcher":"토큰 감시","journal-checker":"저널 형식","dashboard-auditor":"대시보드 감사","dashboard-fixer":"대시보드 수정","figure-auditor":"그래프 검열","experiment-auditor":"실험 감사","literature-tracker":"문헌 추적","general":"일반","general-purpose":"일반","Explore":"탐색","fork":"분기","orchestrator":"오케스트레이터"};
 let UP=new Set(),FG="";
 const ICON=f=>gl(f.endsWith(".png")?"image":f.endsWith(".md")||f.endsWith(".html")?"note":f.endsWith(".csv")?"chart":f.endsWith(".py")?"code":"doc");
 function noteHref(f){return "note.html?v="+VER+"#"+new URLSearchParams({g:FG,f:f.replace(/\//g,"__"),b:GIST})}
@@ -534,7 +542,9 @@ function runnerOld(id){const p=SPR[id]||SPR["code-writer"],c={H:PAL[id]||"#888",
  const A=["...BB...","S.BBBB..","..BBBB.S","...BB...","..K..K..",".K....K.","K......K"];
  const Bf=["...BB...","..BBBBS.",".SBBBB..","...BB...","...KK...","...K.K..","..K..K.."];
  return `<svg class="runner" viewBox="0 0 8 15" shape-rendering="crispEdges" aria-hidden="true">${rect(p,0)}<g class="fa">${rect(A,8)}</g><g class="fb">${rect(Bf,8)}</g></svg>`}
-const TEAM=[["code-writer","코드 작성","새 코드·수정"],["code-checker","코드 점검","누수·계산 오류 찾기"],["compute-manager","계산 조절","컴퓨터 부하·실행"],["results-analyst","결과 분석","짝 비교·신뢰구간"],["figure-maker","그래프","결과 그림"],["note-writer","실험노트","노트 작성"],["research-advisor","문헌 검증","논문 비교·더 좋은 방법"],["paper-writer","논문 초안","원고 쓰기"],["codex-reviewer","Codex 검토","최종 관문·교차 검토"],["session-recorder","기록","인수인계·다른 창 이어 하기"],["debate-moderator","토론","전문가 8명 토론 진행"],["review-panel","심사 패널","npj 편집자·리뷰어 10명이 새 그림마다 더 할 실험 제안"],["html-publisher","노트 HTML","노트를 보기 좋게"],["token-watcher","토큰 감시","에이전트별 토큰 집계·아끼는 방법"],["journal-checker","저널 형식","npj 규칙으로 그림·legend·원고 형식 점검"],["dashboard-auditor","대시보드 감사","대시보드가 제대로 보이는지 점검"],["dashboard-fixer","대시보드 수정","감사 목록대로 대시보드 고치기"]];
+const TEAM=[["code-writer","코드 작성","새 코드·수정"],["code-checker","코드 점검","누수·계산 오류 찾기"],["compute-manager","계산 조절","컴퓨터 부하·실행"],["results-analyst","결과 분석","짝 비교·신뢰구간"],["figure-maker","그래프","결과 그림"],["note-writer","실험노트","노트 작성"],["research-advisor","문헌 검증","논문 비교·더 좋은 방법"],["paper-writer","논문 초안","원고 쓰기"],["codex-reviewer","Codex 검토","최종 관문·교차 검토"],["session-recorder","기록","인수인계·다른 창 이어 하기"],["debate-moderator","토론","전문가 8명 토론 진행"],["review-panel","심사 패널","npj 편집자·리뷰어 10명이 새 그림마다 더 할 실험 제안"],["html-publisher","노트 HTML","노트를 보기 좋게"],["token-watcher","토큰 감시","에이전트별 토큰 집계·아끼는 방법"],["journal-checker","저널 형식","npj 규칙으로 그림·legend·원고 형식 점검"],["dashboard-auditor","대시보드 감사","대시보드가 제대로 보이는지 점검"],["dashboard-fixer","대시보드 수정","감사 목록대로 대시보드 고치기"],["figure-auditor","그래프 검열","그림 단어·디자인 검열"],["experiment-auditor","실험 감사","실험 장부·부족 지도"],["literature-tracker","문헌 추적","유사 논문 대장·더 할 실험 후보"]];
+/* 팀 구조 (사용자 결정 2026-12-08). 팀장 창은 아직 안 열림 → "팀장: 준비 중" */
+const TEAMS=[{t:"실험팀",lead:"준비 중",ids:["research-advisor","code-writer","code-checker","compute-manager","results-analyst","figure-auditor","figure-maker","note-writer","experiment-auditor","literature-tracker"]},{t:"논문팀",lead:"준비 중",ids:["paper-writer","journal-checker","debate-moderator","review-panel"]},{t:"대시보드팀",lead:"준비 중",ids:["dashboard-auditor","dashboard-fixer","html-publisher","session-recorder","token-watcher"]},{t:"공용",lead:"",ids:["codex-reviewer"]}];
 function bdBtn(d){return /판정 보드|페르소나|persona/i.test(d||"")?`<a class="bdgo" href="boards.html?v=${VER}#${GIST}">보드 보기 →</a>`:""}
 function nowHTML(ag,now){
   const run=TEAM.map(([id,nm])=>[id,nm,ag.find(a=>(a.role===id||a.agent===id)&&a.state==="running")]).filter(x=>x[2]);
@@ -545,18 +555,22 @@ function agImg(id,on){const nm=NAME[id]||id;return on?`<span class="aimg wk" sty
 function facesHTML(ag){const D=window.__d||{},G=D.guard||{state:"off"},now=D.now||Date.now()/1000,o=D.orchestrator||{};
   const tm=s=>{s=Math.max(0,Math.round(s));return s<60?s+"초":s<3600?Math.floor(s/60)+"분":Math.floor(s/3600)+"시간"+Math.round(s%3600/60)+"분"};
   const ob=o.state==="busy";
-  const head=`<div class="f of ${ob?"on":""}"><span class="tt${ob&&o.since?"":" no"}">${ob&&o.since?tm(now-o.since):"&nbsp;"}</span>${agImg("orchestrator",ob)}<span>오케스트레이터</span></div>`;
-  return head+TEAM.map(([id,nm])=>{let on,st=null;
-    if(id==="compute-manager"){const r=ag.filter(a=>(a.role===id||a.agent===id)&&a.state==="running").sort((a,b)=>a.start-b.start)[0];on=G.state!=="off"||!!r;if(r)st=r.start}else{const r=ag.filter(a=>(a.role===id||a.agent===id)&&a.state==="running").sort((a,b)=>a.start-b.start)[0];on=!!r;if(r)st=r.start}
-    return `<div class="f${IMG[id]?" of":""} ${on?"on":""}"><span class="tt${st?"":" no"}">${st?tm(now-st):"&nbsp;"}</span>${IMG[id]?agImg(id,on):on?runner(id):sprite(id)}<span>${nm}</span></div>`}).join("")}
-/* ── 에이전트 연결 그래프: CLAUDE.md 협업 흐름 그대로. 일하는 노드는 진하게+맥박, 이어진 화살표는 흐르는 점선 ── */
-const AGL={orch:["orchestrator","오케스트레이터"],raP:["research-advisor","문헌(계획)"],cw:["code-writer","코드 작성"],cc:["code-checker","코드 점검"],cm:["compute-manager","계산 조절"],ran:["results-analyst","결과 분석"],fm:["figure-maker","그래프"],nw:["note-writer","실험노트"],rp:["review-panel","심사 패널"],raV:["research-advisor","문헌(검증)"],pw:["paper-writer","논문 초안"],cr:["codex-reviewer","Codex 검토"],usr:["user","사용자"],sr:["session-recorder","기록"],tw:["token-watcher","토큰 감시"],hp:["html-publisher","노트 HTML"],dm:["debate-moderator","토론"],jc:["journal-checker","저널 형식"],da:["dashboard-auditor","대시보드 감사"],df:["dashboard-fixer","대시보드 수정"]};
-const AGE=[["orch","raP"],["raP","cw"],["cw","cc"],["cc","cw","bk"],["cc","cm"],["cm","ran"],["ran","fm"],["ran","nw"],["fm","rp"],["nw","raV"],["rp","pw"],["raV","pw"],["pw","cr"],["cr","usr"],["orch","da"],["da","df"],["df","da","bk"]];
-const AGLAY={ /* 아이콘 위·이름 아래(세로 쌓기) — 그림 아이콘을 크게 */
- wide:{W:900,H:740,w:150,h:80,ic:44,side:{x:688,y:134,w:206,h:590,t:"옆에서 돕는 에이전트"},
-  p:{orch:[330,70],raP:[90,216],cw:[250,216],cc:[410,216],cm:[570,216],rp:[250,362],fm:[410,362],ran:[570,362],pw:[90,508],raV:[250,508],nw:[410,508],cr:[90,654],usr:[250,654],sr:[743,216],tw:[843,216],hp:[743,362],dm:[843,362],jc:[793,508],da:[570,70],df:[793,70]}},
- narrow:{W:360,H:1200,w:140,h:70,ic:34,side:{x:6,y:800,w:348,h:394,t:"옆에서 돕는 에이전트"},
-  p:{orch:[180,45],raP:[95,145],cw:[265,145],cc:[265,245],cm:[95,245],ran:[95,345],fm:[95,445],nw:[265,445],rp:[95,545],raV:[265,545],pw:[180,645],cr:[95,745],usr:[265,745],sr:[95,860],tw:[265,860],hp:[95,950],dm:[265,950],jc:[180,1040],da:[95,1130],df:[265,1130]}}};
+  const head=`<div class="ftop"><div class="f of ${ob?"on":""}"><span class="tt${ob&&o.since?"":" no"}">${ob&&o.since?tm(now-o.since):"&nbsp;"}</span>${agImg("orchestrator",ob)}<span>오케스트레이터</span></div></div>`;
+  const NM={};for(const [id,nm] of TEAM)NM[id]=nm;
+  const one=id=>{const nm=NM[id]||NAME[id]||id;const r=ag.filter(a=>(a.role===id||a.agent===id)&&a.state==="running").sort((a,b)=>a.start-b.start)[0];
+    const on=id==="compute-manager"?(G.state!=="off"||!!r):!!r,st=r?r.start:null;
+    return [on,`<div class="f${IMG[id]?" of":""} ${on?"on":""}"><span class="tt${st?"":" no"}">${st?tm(now-st):"&nbsp;"}</span>${IMG[id]?agImg(id,on):on?runner(id):sprite(id)}<span>${nm}</span></div>`]};
+  return head+TEAMS.map(T=>{const fs=T.ids.map(one),n=fs.filter(x=>x[0]).length;
+    return `<div class="tmb"><div class="tmh">${T.t}${T.lead?`<span class="ld">팀장: ${T.lead}</span>`:""}${n?`<span class="cnt">${n}명 일하는 중</span>`:""}</div>${fs.map(x=>x[1]).join("")}</div>`}).join("")}
+/* ── 에이전트 연결 그래프 (2026-12-08 D9): 오케스트레이터 → 팀 묶음(팀 이름·팀장 자리) → 팀원. 일하는 노드는 진하게+맥박, 일하는 팀으로 가는 선은 흐르는 점선 ── */
+const AGL={orchestrator:["orchestrator","오케스트레이터"],user:["user","사용자"]};for(const [id,nm] of TEAM)AGL[id]=[id,nm];
+const AGLAY={wide:{W:900,cols:6,rh:92,ic:44,orch:96},narrow:{W:360,cols:3,rh:80,ic:34,orch:84}};
+function agLay(mode){const L=AGLAY[mode],bx=24,bw=L.W-bx-6,cw=bw/L.cols,P={},B=[];let y=L.orch+8;
+  P.orchestrator=[L.W/2,L.orch/2];
+  for(const T of TEAMS){const ids=T.t==="공용"?[...T.ids,"user"]:T.ids,rows=Math.ceil(ids.length/L.cols),hy=y+18;
+    ids.forEach((id,i)=>{P[id]=[bx+cw*(i%L.cols)+cw/2,hy+16+L.rh*Math.floor(i/L.cols)+L.rh/2]});
+    const bh=34+rows*L.rh;B.push({T,ids,x:bx,y,w:bw,h:bh,hy});y+=bh+12}
+  return {P,B,W:L.W,H:Math.ceil(y),w:cw-6,h:L.rh-6,ic:L.ic,orch:L.orch}}
 function agOn(D){const ag=D.agents||[],G=D.guard||{state:"off"},o=D.orchestrator||{},now=D.now||Date.now()/1000,on={};
   for(const a of ag)if(a.state==="running"){const id=a.role&&AGL_IDS.has(a.role)?a.role:a.agent;if(!on[id]||a.start<on[id])on[id]=a.start||now}
   if(G.state&&G.state!=="off"&&!on["compute-manager"])on["compute-manager"]=-1;
@@ -566,24 +580,24 @@ function orchSvg(s,on,id){id=id||"orchestrator";const st=(cx,cy,r,c)=>`<path cla
   const fx=on?`${st(6,8,4.5,"#F2C94C")}${st(2,24,3,"#F2C94C")}${st(20,2,3.5,"#F2C94C")}<circle class="ogs" cx="8" cy="36" r="1.8" fill="#B9A6E8"/>`:`<text class="ogz" x="50" y="14">z</text><text class="ogz" x="50" y="14">z</text><text class="ogz" x="50" y="14">Z</text>`;
   return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" overflow="visible" aria-hidden="true" style="--dl:-${on?phase(id):(phase(id)*2.2).toFixed(2)}s"><g class="ogi ${on?"wk":"sl"}"><image href="./img/${IMG[id]}_${on?"working":"sleeping"}.png" x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMid meet"/></g>${fx}</svg>`}
 function agIcon(id,s,x,y,on){const v=IMG[id]?orchSvg(s,on,id):id==="user"?gh("base",{s}):PET[id]?pet(id,{s}):gh(AGP[id]||"",{s,hat:HAT[id]});return v.replace("<svg ",`<svg x="${x}" y="${y}" `)}
-function graphHTML(D,mode){const L=AGLAY[mode],P=L.p,w=L.w,h=L.h,now=D.now||Date.now()/1000,on=agOn(D);
+function graphHTML(D,mode){const L=agLay(mode),P=L.P,w=L.w,h=L.h,now=D.now||Date.now()/1000,on=agOn(D),nar=mode==="narrow";
   const isOn=k=>AGL[k][0] in on;
   const tm=s=>{s=Math.max(0,Math.round(s));return s<60?s+"초":s<3600?Math.floor(s/60)+"분":Math.floor(s/3600)+"시간"};
-  const edge=([a,b,kind])=>{const [x1,y1]=P[a],[x2,y2]=P[b],act=isOn(a)||isOn(b),dx=x2-x1,dy=y2-y1;let d,ex,ey,ang;
-    if(kind==="bk"){const vert=Math.abs(dy)>Math.abs(dx);
-      if(vert){const sx=x1+w/2,tx=x2+w/2,sy=y1,ty=y2;const c=Math.min(Math.max(sx,tx)+44,L.W-6);d=`M${sx} ${sy}C${c} ${sy} ${c} ${ty} ${tx+7} ${ty}`;ex=tx;ey=ty;ang=180}
-      else{const sx=x1-w/4,sy=y1+h/2,tx=x2+w/4,ty=y2+h/2,c=sy+26;d=`M${sx} ${sy}C${sx} ${c} ${tx} ${c} ${tx} ${ty+7}`;ex=tx;ey=ty;ang=-90}}
-    else if(Math.abs(dy)>=h*0.9&&Math.abs(dy)>=Math.abs(dx)*0.35){const s=Math.sign(dy),sy=y1+s*h/2,ty=y2-s*h/2,m=(ty-sy)/2;
-      d=`M${x1} ${sy}C${x1} ${sy+m} ${x2} ${ty-m} ${x2} ${ty-s*7}`;ex=x2;ey=ty;ang=s>0?90:-90}
-    else{const s=Math.sign(dx)||1,sx=x1+s*w/2,tx=x2-s*w/2,m=(tx-sx)/2;d=`M${sx} ${y1}C${sx+m} ${y1} ${tx-m} ${y2} ${tx-s*7} ${y2}`;ex=tx;ey=y2;ang=s>0?0:180}
-    return `<path class="eg${kind?" "+kind:""}${act?" flow":""}" d="${d}"/><path class="ah${act?" on":""}" d="M0 0L-9 -5L-9 5Z" transform="translate(${ex} ${ey}) rotate(${ang})"/>`};
+  const [ox,oy]=P.orchestrator,ob=L.orch-2,spx=11;
+  const arrow=(x,y,ang,act)=>`<path class="ah${act?" on":""}" d="M0 0L-9 -5L-9 5Z" transform="translate(${x} ${y}) rotate(${ang})"/>`;
+  const edges=L.B.map(b=>{const act=isOn("orchestrator")||b.ids.some(isOn);
+    return `<path class="eg${act?" flow":""}" d="M${ox} ${ob}V${ob+5}H${spx}V${b.hy}H${b.x-7}"/>`+arrow(b.x,b.hy,0,act)}).join("");
+  const cu=P["codex-reviewer"],us=P.user,cuAct=isOn("codex-reviewer");
+  const cuE=`<path class="eg${cuAct?" flow":""}" d="M${cu[0]+w/2-8} ${cu[1]}H${us[0]-w/2+1}"/>`+arrow(us[0]-w/2+8,us[1],0,cuAct);
+  const boxes=L.B.map(b=>{const n=b.ids.filter(isOn).length,tx=b.x+12,tw=b.T.t.length*15,lx=tx+tw+8,lt=b.T.lead?"팀장: "+b.T.lead:"",lw=lt.length*11+6;
+    return `<rect class="sbx" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="16"/><text class="tmt" x="${tx}" y="${b.hy+5}">${esc(b.T.t)}</text>`+
+     (lt?`<rect class="ldb" x="${lx}" y="${b.hy-9}" width="${lw}" height="18" rx="9"/><text class="ldt" x="${lx+lw/2}" y="${b.hy+4}" text-anchor="middle">${esc(lt)}</text>`:"")+
+     (n?`<text class="tcn" x="${b.x+b.w-10}" y="${b.hy+4}" text-anchor="end">${n}명 일하는 중</text>`:"")}).join("");
   const node=k=>{const [id,nm]=AGL[k],[cx,cy]=P[k],x=cx-w/2,y=cy-h/2,o=isOn(k),st=on[id],ic=L.ic;
     const tt=o?(st>0?tm(now-st)+"째":"일하는 중"):"",ty=y+ic+15;
     return `<g class="nd${o?" on":""}${id==="user"?" usr":""}"><title>${esc(nm)}${o?" · 일하는 중":""}</title><rect class="hl" x="${x}" y="${y}" width="${w}" height="${h}" rx="22"/><rect class="bx" x="${x}" y="${y}" width="${w}" height="${h}" rx="22"/><g class="ic">${agIcon(id,ic,cx-ic/2,y,!!o)}</g><text x="${cx}" y="${ty}" text-anchor="middle">${esc(nm)}</text>${tt?`<text class="tm" x="${cx}" y="${ty+15}" text-anchor="middle">${tt}</text>`:""}</g>`};
-  const S=L.side;
-  return `<svg class="ag-g${mode==="narrow"?" nar":""}" viewBox="0 0 ${L.W} ${L.H}" role="img" aria-label="에이전트 연결 그래프">`+
-   `<rect class="sbx" x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="16"/><text class="sec" x="${S.x+S.w/2}" y="${S.y+20}" text-anchor="middle">${S.t}</text>`+
-   AGE.filter(e=>!(mode==="narrow"&&e[0]==="orch"&&e[1]==="da")).map(edge).join("")+Object.keys(AGL).map(node).join("")+`</svg>`}
+  return `<svg class="ag-g${nar?" nar":""}" viewBox="0 0 ${L.W} ${L.H}" role="img" aria-label="에이전트 팀 구조 그래프">`+
+   boxes+edges+cuE+Object.keys(P).map(node).join("")+`</svg>`}
 const AGMQ=window.matchMedia?matchMedia("(max-width:768px)"):{matches:false};
 /* 좁은 화면은 기본이 아이콘 목록 (그래프는 세로 1000px 넘음), 화면 폭별로 따로 기억 */
 const AGV={},agKey=()=>AGMQ.matches?"agview_n":"agview3";
@@ -773,7 +787,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="92";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="93";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+"#"+GIST)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
