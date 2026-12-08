@@ -599,12 +599,12 @@ function graphHTML(D,mode){const L=agLay(mode),P=L.P,w=L.w,h=L.h,now=D.now||Date
   return `<svg class="ag-g${nar?" nar":""}" viewBox="0 0 ${L.W} ${L.H}" role="img" aria-label="에이전트 팀 구조 그래프">`+
    boxes+edges+cuE+Object.keys(P).map(node).join("")+`</svg>`}
 const AGMQ=window.matchMedia?matchMedia("(max-width:768px)"):{matches:false};
-/* 좁은 화면은 기본이 아이콘 목록 (그래프는 세로 1000px 넘음), 화면 폭별로 따로 기억 */
-const AGV={},agKey=()=>AGMQ.matches?"agview_n":"agview3";
-const agView=()=>{const k=agKey();if(AGV[k]===undefined)try{AGV[k]=localStorage.getItem(k)}catch(_){AGV[k]=null}return AGV[k]||(AGMQ.matches?"icons":"graph")};
+/* 2026-12-08 D11: 팀 구조 그래프는 휴대폰에서도 세로 ~810px → 좁은 화면도 기본이 그래프. 옛 "아이콘" 선택(agview_n)은 버리고 새 키로 시작. 화면 폭별로 따로 기억 */
+const AGV={},agKey=()=>AGMQ.matches?"agview_n2":"agview3";
+const agView=()=>{const k=agKey();if(AGV[k]===undefined)try{AGV[k]=localStorage.getItem(k)}catch(_){AGV[k]=null}return AGV[k]||"graph"};
 function agDraw(){const g=document.getElementById("agraph"),f=document.getElementById("faces"),b=document.getElementById("vbtn");if(!g||!f)return;
   const gr=agView()==="graph";g.hidden=!gr;f.hidden=gr;if(b)b.textContent=gr?"아이콘으로 보기":"연결 그래프로 보기";
-  if(gr&&window.__d)g.innerHTML=graphHTML(window.__d,AGMQ.matches?"narrow":"wide")}
+  if(gr&&window.__d)try{g.innerHTML=graphHTML(window.__d,AGMQ.matches?"narrow":"wide")}catch(e){g.hidden=true;f.hidden=false;if(b)b.textContent="연결 그래프로 보기";console.error("graph",e)}}   /* 그래프가 실패해도 칸이 비지 않게 아이콘으로 */
 {const b=document.getElementById("vbtn");if(b)b.onclick=ev=>{ev.stopPropagation();const k=agKey();AGV[k]=agView()==="graph"?"icons":"graph";try{localStorage.setItem(k,AGV[k])}catch(_){}agDraw()};
  try{AGMQ.addEventListener("change",agDraw)}catch(_){try{AGMQ.addListener(agDraw)}catch(__){}}}
 function team(ag,now){
@@ -787,7 +787,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="93";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="94";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+"#"+GIST)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
