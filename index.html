@@ -555,8 +555,8 @@ const AGE=[["orch","raP"],["raP","cw"],["cw","cc"],["cc","cw","bk"],["cc","cm"],
 const AGLAY={ /* 아이콘 위·이름 아래(세로 쌓기) — 그림 아이콘을 크게 */
  wide:{W:900,H:740,w:150,h:80,ic:44,side:{x:688,y:134,w:206,h:590,t:"옆에서 돕는 에이전트"},
   p:{orch:[330,70],raP:[90,216],cw:[250,216],cc:[410,216],cm:[570,216],rp:[250,362],fm:[410,362],ran:[570,362],pw:[90,508],raV:[250,508],nw:[410,508],cr:[90,654],usr:[250,654],sr:[743,216],tw:[843,216],hp:[743,362],dm:[843,362],jc:[793,508],da:[570,70],df:[793,70]}},
- narrow:{W:360,H:1662,w:140,h:76,ic:40,side:{x:6,y:1232,w:348,h:424,t:"옆에서 돕는 에이전트"},
-  p:{orch:[180,62],raP:[95,200],cw:[265,200],cc:[265,338],cm:[95,338],ran:[95,476],fm:[95,614],nw:[265,614],rp:[95,752],raV:[265,752],pw:[180,890],cr:[180,1028],usr:[180,1166],sr:[60,1330],tw:[180,1330],hp:[300,1330],dm:[110,1462],jc:[250,1462],da:[110,1594],df:[250,1594]}}};
+ narrow:{W:360,H:1200,w:140,h:70,ic:34,side:{x:6,y:800,w:348,h:394,t:"옆에서 돕는 에이전트"},
+  p:{orch:[180,45],raP:[95,145],cw:[265,145],cc:[265,245],cm:[95,245],ran:[95,345],fm:[95,445],nw:[265,445],rp:[95,545],raV:[265,545],pw:[180,645],cr:[95,745],usr:[265,745],sr:[95,860],tw:[265,860],hp:[95,950],dm:[265,950],jc:[180,1040],da:[95,1130],df:[265,1130]}}};
 function agOn(D){const ag=D.agents||[],G=D.guard||{state:"off"},o=D.orchestrator||{},now=D.now||Date.now()/1000,on={};
   for(const a of ag)if(a.state==="running"){const id=a.role&&AGL_IDS.has(a.role)?a.role:a.agent;if(!on[id]||a.start<on[id])on[id]=a.start||now}
   if(G.state&&G.state!=="off"&&!on["compute-manager"])on["compute-manager"]=-1;
@@ -591,7 +591,7 @@ const agView=()=>{const k=agKey();if(AGV[k]===undefined)try{AGV[k]=localStorage.
 function agDraw(){const g=document.getElementById("agraph"),f=document.getElementById("faces"),b=document.getElementById("vbtn");if(!g||!f)return;
   const gr=agView()==="graph";g.hidden=!gr;f.hidden=gr;if(b)b.textContent=gr?"아이콘으로 보기":"연결 그래프로 보기";
   if(gr&&window.__d)g.innerHTML=graphHTML(window.__d,AGMQ.matches?"narrow":"wide")}
-{const b=document.getElementById("vbtn");if(b)b.onclick=()=>{const k=agKey();AGV[k]=agView()==="graph"?"icons":"graph";try{localStorage.setItem(k,AGV[k])}catch(_){}agDraw()};
+{const b=document.getElementById("vbtn");if(b)b.onclick=ev=>{ev.stopPropagation();const k=agKey();AGV[k]=agView()==="graph"?"icons":"graph";try{localStorage.setItem(k,AGV[k])}catch(_){}agDraw()};
  try{AGMQ.addEventListener("change",agDraw)}catch(_){try{AGMQ.addListener(agDraw)}catch(__){}}}
 function team(ag,now){
   const G=(window.__d&&window.__d.guard)||{state:"off"};
@@ -773,7 +773,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="91";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="92";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+"#"+GIST)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
@@ -797,7 +797,7 @@ function countUp(){document.querySelectorAll("#sys .stat .v").forEach((v,i)=>{co
 (function(){const K="fold_v1";let F={};try{F=JSON.parse(localStorage.getItem(K)||"{}")}catch(_){}
  document.querySelectorAll("section.card").forEach(c=>{const h=c.querySelector(":scope>h2");if(!h)return;const k=h.textContent.trim();
   if(F[k])c.classList.add("fold");
-  h.addEventListener("click",()=>{c.classList.toggle("fold");F[k]=c.classList.contains("fold");try{localStorage.setItem(K,JSON.stringify(F))}catch(_){}})})})();
+  h.addEventListener("click",ev=>{if(ev.target.closest("button,a"))return;c.classList.toggle("fold");F[k]=c.classList.contains("fold");try{localStorage.setItem(K,JSON.stringify(F))}catch(_){}})})})();
 
 document.addEventListener("click",async e=>{const b=e.target.closest(".fullbtn");if(!b||b.classList.contains("off"))return;e.preventDefault();e.stopPropagation();const f=b.dataset.f;const w=window.open("","_blank");try{const key=(f.replace(/\//g,"__")+".b64").normalize("NFC");const r=await fetch("https://gist.githubusercontent.com/jjbangcode/"+FG+"/raw/"+encodeURIComponent(key)+"?t="+Date.now());const t=(await r.text()).trim();const bin=atob(t);const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);const url=URL.createObjectURL(new Blob([u],{type:"image/png"}));if(w){w.document.write('<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=10,user-scalable=yes"><body style="margin:0;background:#fff"><button onclick="window.close();setTimeout(function(){history.length>1?history.back():document.body.innerHTML=\'<p style=padding:20px>이 탭을 닫아 주세요</p>\'},300)" style="position:fixed;top:10px;right:10px;z-index:9;font-size:20px;padding:8px 14px;border:0;border-radius:20px;background:rgba(0,0,0,.65);color:#fff">✕ 닫기</button><img src="'+url+'" style="width:100%;height:auto">')}else{location.href=url}}catch(err){if(w)w.document.write("그림을 불러오지 못했어요")}});
 
