@@ -199,6 +199,17 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
 .tcard>summary{list-style:none;cursor:pointer;grid-template-columns:36px 1fr auto;border-top:0}.tcard>summary::-webkit-details-marker{display:none}
 .tbadge{align-self:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--mute);white-space:nowrap}.tbadge.on{background:var(--accent);color:var(--onacc)}
 .tbody{padding:0 0 10px 46px}.tbody .ibrow:first-child{border-top:0}.ians{font-size:13px;color:var(--mute)}.tsum{font-size:13px;color:var(--mute);margin-top:2px}
+.ord{padding:10px 0;border-top:1px solid var(--line)}.tbody .ord:first-child{border-top:0}
+.oask{font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.oask1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.obtn{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-weight:650;font-size:14px;padding:7px 16px;border-radius:99px;background:var(--accent);color:var(--onacc);cursor:pointer;list-style:none;min-height:36px;box-sizing:border-box}
+.obtn::-webkit-details-marker{display:none}.obtn svg{width:14px;height:14px}
+.obtn.off{opacity:.45;cursor:default;background:var(--soft);color:var(--mute)}
+.ores[open]>.obtn{filter:brightness(.92)}
+.obody{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px;line-height:1.5;word-break:break-word}
+.osum{white-space:pre-wrap;margin:4px 0 6px}.olab{font-size:12px;color:var(--mute);margin-top:6px}
+.ibthumb{display:block;max-width:100%;height:auto;border-radius:8px;margin:4px 0;cursor:zoom-in;background:#fff}
+@media (max-width:560px){.tbody{padding-left:0}}
 .todo{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
 .todo:first-child{border-top:0}
 .todo .ic svg{width:34px;height:34px;display:block}
@@ -313,7 +324,7 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
   <header><div class="mascot" data-gh="base"></div><h1>연구 작업 현황</h1><span class="upd" id="upd">불러오는 중…</span><div class="hbtns"><a id="bdlink" class="hbtn" href="boards.html">🩺 판정 보드</a><a id="rvlink" class="hbtn" href="review.html">리뷰 현황 →</a><button id="rf" class="hbtn pri">새로고침</button></div></header>
 
   <section class="card" id="s-faces"><h2><i class="hi" data-gh="team"></i>지금 일하는 에이전트<button id="vbtn" class="vbtn" type="button">아이콘으로 보기</button></h2><div id="agraph" class="agraph"></div><div id="faces" class="faces" hidden></div></section>
-  <section class="card" id="s-inbox"><h2><i class="hi" data-gh="mail"></i>맡긴 일 · 받은 편지함<span id="ibc"></span></h2><div class="sub">카드를 누르면 그 일의 질문이 펼쳐져요 · 답하면 "지난 답" 으로 들어가요 · 질문 그림은 답장 편지함에서</div><div id="inbox" class="list"></div></section>
+  <section class="card" id="s-inbox"><h2><i class="hi" data-gh="mail"></i>맡긴 일 · 받은 편지함<span id="ibc"></span></h2><div class="sub">카드를 누르면 그 일의 주문·질문이 펼쳐져요 · [결과] 를 누르면 답이 보여요 · 질문은 답하면 "지난 답" 으로 들어가요 · 질문 그림은 답장 편지함에서</div><div id="inbox" class="list"></div></section>
   <section class="card" id="s-debate"><h2><i class="hi" data-gh="chat"></i>토론 · 결정<span id="dbc"></span></h2><div class="sub">토론을 누르면 할 일마다 "할까요?" 가 보여요 · 답 버튼 = 답장 편지함</div><div id="debates" class="list"></div></section>
   <section class="card" id="s-cal"><h2><i class="hi" data-gh="hour"></i>📅 달력 · 한 일</h2><div class="sub">점 색 = 무엇을 위한 일인지 · 위 범례를 누르면 그것만 보여요 · 날짜를 누르면 그날 한 일이 펼쳐져요</div><div id="cal"></div></section>
   <section class="card" id="s-figs"><h2><i class="hi" data-gh="brush"></i>논문 그림 (최종본)</h2><div class="sub">"그림 보기" 를 누르면 그림이 열려요 · 말풍선 아이콘 = 한국어 설명판 (두 손가락으로 확대)</div><div id="pfigs" class="list"></div></section>
@@ -623,21 +634,34 @@ const isQ=x=>x.kind==="질문",isW=x=>isQ(x)&&x.status==="답 기다림"&&!x.ans
 function qRow(x){return `<div class="ibrow"><b class="ibno">#${esc(x.n)}</b><span class="ibq">${esc(x.title)}${x.answer?`<div class="ians">답: ${esc(x.answer)}</div>`:""}</span>${isW(x)?`<a class="ibbtn" href="${RU}#q${esc(x.n)}" target="_blank" rel="noopener">${gl("pen")} 답</a>`:""}</div>`}
 function qList(k,qs){const W=qs.filter(isW),P=qs.filter(x=>!isW(x));
   return (W.map(qRow).join("")||'<div class="empty">답 기다리는 질문 없음</div>')+(P.length?`<details class="ibpast" data-k="${esc(k)}:p"${OPEN.has(k+":p")?" open":""}><summary>지난 답 ${P.length}개 ▸</summary>${P.sort((a,b)=>b.n-a.n).map(qRow).join("")}</details>`:"")}
-function tCard(k,cls,head,qs,badge,body){const w=qs.filter(isW).length;badge=badge||(w?`질문 ${w}`:qs.length?"다 답함":"질문 없음");
-  return `<details class="tcard" data-k="${esc(k)}"${OPEN.has(k)?" open":""}><summary class="todo ${cls}">${head}<span class="tbadge${w?" on":""}">${badge}</span></summary><div class="tbody">${body||qList(k,qs)}</div></details>`}
+// 주문(ask 있는 항목): 🙋 주문 원문 + [결과] 버튼 (진행 중이면 흐림). 답해도 안 사라짐
+const isO=x=>!!x.ask,isP=x=>x.status==="진행 중",RECENT=3*86400;
+function oLink(l){if(!l.file)return `<span class="iblink">${esc(l.label)} (너무 커서 못 올림)</span>`;
+  if(!/\.png$/i.test(l.file))return `<span class="iblink">${noteLink(l.file,l.label||"열기")}</span>`;
+  return UP.has(l.file)?`<div class="olab">${esc(l.label)}</div><img class="ibthumb" data-f="${esc(l.file)}" alt="${esc(l.label||"그림")}">`:`<span class="iblink">${esc(l.label)} (올리는 중)</span>`}
+function oRow(x){const k="o:"+x.n;
+  const res=isP(x)?`<span class="obtn off">⏳ 진행 중</span>`:`<details class="ores" data-k="${k}"${OPEN.has(k)?" open":""}><summary class="obtn">결과 ▾</summary><div class="obody">${x.title&&x.title!==x.ask.slice(0,40)?`<b>${esc(x.title)}</b>`:""}${x.summary?`<div class="osum">${esc(x.summary)}</div>`:""}${(x.links||[]).map(oLink).join("")}</div></details>`;
+  return `<div class="ord"><div class="oask">🙋 주문: ${esc(x.ask)}</div><div class="mute" style="font-size:12px">#${esc(x.n)}</div>${res}</div>`}
+function tCard(k,cls,head,qs,badge,body,os){os=(os||[]).sort((a,b)=>b.n-a.n);const w=qs.filter(isW).length,p=os.filter(isP).length;
+  badge=badge||(w?`질문 ${w}`:p?`진행 중 ${p}`:os.length?`결과 ${os.length}`:qs.length?"다 답함":"질문 없음");
+  if(os.length)head=head.replace(/<\/div><\/div>$/,`<div class="tsum oask1">🙋 ${esc(os[0].ask)}</div></div></div>`);
+  return `<details class="tcard" data-k="${esc(k)}"${OPEN.has(k)?" open":""}><summary class="todo ${cls}">${head}<span class="tbadge${w?" on":""}">${badge}</span></summary><div class="tbody">${body||(os.map(oRow).join("")+(qs.length||!os.length?qList(k,qs):""))}</div></details>`}
 const RRE=new RegExp("^\\s*("+Object.keys(NAME).join("|")+")\\s*[:·-]\\s*");
-function inboxHTML(d){const now=d.now,Q=(Array.isArray(d.inbox)?d.inbox:[]).filter(x=>isQ(x)&&!String(x.task||"").startsWith("토론:"));
+function inboxHTML(d){const now=d.now,A=(Array.isArray(d.inbox)?d.inbox:[]).filter(x=>!String(x.task||"").startsWith("토론:")),Q=A.filter(isQ);
+  const O=A.filter(x=>isO(x)&&!isQ(x)&&(isP(x)||now-Date.parse(x.ts)/1000<=RECENT)),oT=t=>O.filter(x=>x.task===t);   // 주문: 진행 중 + 3일 안 결과
   const c=document.getElementById("ibc");const nw=Q.filter(isW).length;if(c)c.textContent=nw?`답 기다림 ${nw}`:"";
   const IC={running:gh("hour",{s:34}),done:gh("ok",{s:34}),failed:gh("x",{s:34,face:"sad"}),unknown:gh("q",{s:34})};
   const used=new Set(),cards=[];
-  for(const i of todoItems(d,now)){const qs=Q.filter(x=>x.task&&String(x.task).replace(RRE,"")===i.desc);qs.forEach(x=>used.add(x.n));
+  for(const i of todoItems(d,now)){const mt=x=>x.task&&String(x.task).replace(RRE,"")===i.desc,qs=Q.filter(mt),os=O.filter(mt);qs.concat(os).forEach(x=>used.add(x.n));
     const st=i.state==="running"?`하는 중 · ${dur(now-i.start)}째`:`실패 · ${ago(i.end||i.start,now)}`;
-    cards.push({w:qs.filter(isW).length,h:tCard("t:"+i.desc,i.state,`<div class="ic">${IC[i.state]||"•"}</div><div><div class="w">${esc(i.who)}</div><div class="d">${esc(i.desc||"(설명 없음)")}</div><div class="mute" style="font-size:13px">${st}</div></div>`,qs)})}
+    cards.push({w:qs.filter(isW).length,h:tCard("t:"+i.desc,i.state,`<div class="ic">${IC[i.state]||"•"}</div><div><div class="w">${esc(i.who)}</div><div class="d">${esc(i.desc||"(설명 없음)")}</div><div class="mute" style="font-size:13px">${st}</div></div>`,qs,"","",os)})}
   const left=Q.filter(x=>!used.has(x.n)),byT={};   // 끝난 일의 질문: 답 기다리는 것이 있으면 그 일 카드로
   for(const x of left)if(x.task&&isW(x))(byT[x.task]=byT[x.task]||[]).push(x);
-  for(const [t,qs] of Object.entries(byT)){const all=left.filter(x=>x.task===t);all.forEach(x=>used.add(x.n));
-    cards.push({w:qs.length,h:tCard("t:"+t,"done",`<div class="ic">${IC.done}</div><div><div class="d">${esc(t.replace(RRE,""))}</div><div class="mute" style="font-size:13px">끝남 · 답을 기다려요</div></div>`,all)})}
-  const etc=Q.filter(x=>!used.has(x.n));
+  for(const x of O)if(x.task&&!used.has(x.n))byT[x.task]=byT[x.task]||[];   // 끝난 일의 주문·결과도 그 일 카드로
+  for(const [t,qs] of Object.entries(byT)){const all=left.filter(x=>x.task===t),os=oT(t);all.concat(os).forEach(x=>used.add(x.n));
+    cards.push({w:qs.length,h:tCard("t:"+t,"done",`<div class="ic">${IC.done}</div><div><div class="d">${esc(t.replace(RRE,""))}</div><div class="mute" style="font-size:13px">끝남${qs.length?" · 답을 기다려요":""}</div></div>`,all,"","",os)})}
+  const etc=Q.filter(x=>!used.has(x.n)),eo=O.filter(x=>!used.has(x.n));
+  if(eo.length)cards.push({w:0,h:tCard("t:주문","done",`<div class="ic">${gh("mail",{s:34})}</div><div><div class="d">맡긴 일 없는 주문</div></div>`,[],"","",eo)});
   cards.sort((a,b)=>(b.w>0)-(a.w>0));
   if(etc.length)cards.push({w:0,h:tCard("t:기타","done",`<div class="ic">${gh("mail",{s:34})}</div><div><div class="d">기타 질문</div><div class="mute" style="font-size:13px">맡긴 일과 묶이지 않은 질문</div></div>`,etc)});
   return (cards.map(x=>x.h).join("")||'<div class="empty">지금 하는 일·답 기다리는 질문 없음</div>')+`<div><a class="iball" href="${RU}" target="_blank" rel="noopener">답장 편지함 전체 열기 →</a></div>`}
@@ -747,7 +771,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="90";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="91";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+"#"+GIST)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
