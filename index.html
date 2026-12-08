@@ -141,7 +141,7 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
 .ag-g .nd .bx{fill:transparent;stroke:none}
 .ag-g .nd text{fill:var(--mute);font-size:13px;font-weight:600}
 .ag-g.nar .nd text{font-size:14.5px}
-.ag-g .nd text.nmt{font-size:14px}.ag-g.nar .nd text.nmt{font-size:12px}.ag-g.nar .nd text.tm{font-size:10px}.ag-g.nar .tmt{font-size:13px}.ag-g.nar .ldt{font-size:9px}.ag-g.nar .tcn{font-size:10px}
+.ag-g .nd text.nmt{font-size:14px}.ag-g .nd text.tgx{fill:var(--brown2);font-size:11px;font-weight:600}.ag-g.nar .nd text.tgx{font-size:9.5px}.ag-g.nar .nd text.nmt{font-size:11px}.ag-g.nar .nd text.tm{font-size:10px}.ag-g.nar .tmt{font-size:13px}.ag-g.nar .ldt{font-size:9px}.ag-g.nar .tcn{font-size:10px}
 .ag-g .nd.on{opacity:1}
 .ag-g .nd.on .bx{stroke:none}
 .ag-g .nd.on .ic{transform-box:fill-box;transform-origin:center;animation:float 2.4s ease-in-out infinite}
@@ -210,6 +210,8 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
 .npgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .npg{font:inherit;font-size:14px;font-weight:650;min-width:36px;height:36px;padding:0 10px;border-radius:12px;border:0;background:var(--soft);color:var(--ink);cursor:pointer}
 .npg.on{background:var(--accent);color:var(--onacc);box-shadow:none}
+.tside{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.tack{display:inline-flex;align-items:center;min-height:36px;font-size:13px;font-weight:700;color:var(--onacc);background:var(--accent);border-radius:99px;padding:0 14px;text-decoration:none;white-space:nowrap;cursor:pointer}.tack.off{opacity:.28;cursor:default}.tack.un{background:var(--soft);color:var(--ink)}
+.ackd{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}.ackd>summary{cursor:pointer;font-size:13.5px;color:var(--mute);padding:8px 0}.ackr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:13.5px;border-top:1px solid var(--line)}
 .ipgs{align-items:center;margin:12px 0 4px}.ipgs .npg{min-width:44px;height:44px}.ipgs .npg[disabled]{opacity:.35;cursor:default}.ipgn{flex-basis:100%;font-size:12.5px;color:var(--mute)}
 .files{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .fbtn,.fullbtn{font:inherit;font-size:13px;font-weight:400;display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border:0;background:var(--accent);color:var(--onacc);border-radius:99px;cursor:pointer;max-width:100%;text-align:left;text-decoration:none}
@@ -586,13 +588,20 @@ function facesHTML(ag){const D=window.__d||{},G=D.guard||{state:"off"},now=D.now
     return `<div class="tmb"><div class="tmh">${T.t}${T.lead?`<span class="ld">팀장: ${T.lead}</span>`:""}${n?`<span class="cnt">${n}명 일하는 중</span>`:""}</div>${fs.map(x=>x[1]).join("")}</div>`}).join("")+`</div>`}
 /* ── 에이전트 연결 그래프 (2026-12-08 D9): 오케스트레이터 → 팀 묶음(팀 이름·팀장 자리) → 팀원. 일하는 노드는 진하게+맥박, 일하는 팀으로 가는 선은 흐르는 점선 ── */
 const AGL={orchestrator:["orchestrator","오케스트레이터"],user:["user","사용자"]};for(const [id,nm] of TEAM)AGL[id]=[id,nm];
-const AGLAY={wide:{W:900,ic:40,rh:58,orch:96,hd:62,side:false},narrow:{W:330,ic:32,rh:74,orch:80,hd:58,side:true}};   /* side:false = 아이콘 왼쪽·이름 오른쪽, true = 아이콘 위·이름 아래 (좁은 칸) */
-function agLay(mode){const L=AGLAY[mode],gap=mode==="narrow"?4:10,cw=(L.W-gap*5)/4,P={},B=[];const top=L.orch+18;
-  P.orchestrator=[L.W/2,L.orch/2];let H=0;
-  TEAMS.forEach((T,j)=>{const ids=T.t==="공용"?[...T.ids,"user"]:T.ids,x=gap+j*(cw+gap);
-    ids.forEach((id,i)=>{P[id]=[x+cw/2,top+L.hd+L.rh*i+L.rh/2]});
-    const bh=L.hd+ids.length*L.rh+6;B.push({T,ids,x,y:top,w:cw,h:bh});H=Math.max(H,top+bh+8)});
-  return {P,B,W:L.W,H:Math.ceil(H),w:cw-6,h:L.rh-6,ic:L.ic,orch:L.orch,hd:L.hd,side:L.side,top}}
+/* 연결 그래프 = 조직도 + 팀 안 일의 순서 (D15, CLAUDE.md 협업 흐름). [행, 칸(0·0.5·1), 꼬리표]. bk = 되돌림 고리 */
+const GF=[{t:"실험팀",u:1.9,n:[["research-advisor",0,0],["literature-tracker",0,1,"매일"],["code-writer",1,0],["code-checker",2,0],["compute-manager",3,0],["results-analyst",4,0],["figure-auditor",5,.5,"단어·검열"],["figure-maker",6,0],["note-writer",6,1],["experiment-auditor",7,.5]],
+  e:[["research-advisor","code-writer"],["code-writer","code-checker"],["code-checker","code-writer","bk"],["code-checker","compute-manager"],["compute-manager","results-analyst"],["results-analyst","figure-auditor"],["figure-auditor","figure-maker"],["figure-auditor","note-writer"],["figure-maker","figure-auditor","bkl"],["figure-maker","experiment-auditor"],["note-writer","experiment-auditor"]]},
+ {t:"논문팀",u:1.05,n:[["review-panel",0,0],["paper-writer",1,0],["journal-checker",2,0],["debate-moderator",3.3,0,"사용자 요청 때"]],e:[["review-panel","paper-writer"],["paper-writer","journal-checker"]]},
+ {t:"대시보드팀",u:1.05,n:[["dashboard-auditor",0,0],["dashboard-fixer",1,0,"0개까지"],["html-publisher",2.3,0],["session-recorder",3.3,0],["token-watcher",4.3,0,"큰 단계마다"]],e:[["dashboard-auditor","dashboard-fixer"],["dashboard-fixer","dashboard-auditor","bk"]]}];
+const AGLAY={wide:{W:900,gap:12,ic:40,rh:66,nh:44,orch:96,hd:62,crow:64,fs:14,split:false},narrow:{W:330,gap:5,ic:24,rh:66,nh:46,orch:80,hd:58,crow:66,fs:11,split:true}};   /* 아이콘 왼쪽·이름 오른쪽. nh = 노드 높이 (rh-nh = 화살표 길이). 좁은 화면은 이름을 띄어쓰기에서 줄바꿈 */
+function agLay(mode){const L=AGLAY[mode],g=L.gap,u=(L.W-g*5)/4,P={},B=[],TG={},NW={};const top=L.orch+18;let x=g,bot=0;
+  P.orchestrator=[L.W/2,L.orch/2];
+  for(const F of GF){const T=TEAMS.find(t=>t.t===F.t),nc=Math.max(1,Math.round(F.u-.4)),bw=F.u*u+(nc-1)*g,sc=bw/nc;let mr=0;
+    for(const [id,r,c,tag] of F.n){P[id]=[x+sc*c+sc/2,top+L.hd+L.rh*r+L.rh/2];NW[id]=sc-4;if(tag)TG[id]=tag;mr=Math.max(mr,r)}
+    const bh=L.hd+(mr+1)*L.rh+6;B.push({T,F,ids:F.n.map(n=>n[0]),x,y:top,w:bw,h:bh,sc});bot=Math.max(bot,top+bh);x+=bw+g}
+  const cy0=bot+34,CT=TEAMS.find(t=>t.t==="공용");B.push({T:CT,F:{e:[]},ids:["codex-reviewer","user"],x:g,y:cy0,w:L.W-2*g,h:L.hd*0+30+L.crow,sc:u,common:true});
+  P["codex-reviewer"]=[L.W*0.36,cy0+30+L.crow/2];P.user=[L.W*0.64,cy0+30+L.crow/2];NW["codex-reviewer"]=NW.user=u-4;
+  return {P,B,TG,NW,W:L.W,H:Math.ceil(cy0+30+L.crow+8),w:u-6,h:L.nh,ic:L.ic,orch:L.orch,hd:L.hd,fs:L.fs,split:L.split,top,bus:bot+16,g}}
 function agOn(D){const ag=D.agents||[],G=D.guard||{state:"off"},o=D.orchestrator||{},now=D.now||Date.now()/1000,on={};
   for(const a of ag)if(a.state==="running"){const id=a.role&&AGL_IDS.has(a.role)?a.role:a.agent;if(!on[id]||a.start<on[id])on[id]=a.start||now}
   if(G.state&&G.state!=="off"&&!on["compute-manager"])on["compute-manager"]=-1;
@@ -605,25 +614,37 @@ function agIcon(id,s,x,y,on){const v=IMG[id]?orchSvg(s,on,id):id==="user"?gh("ba
 function graphHTML(D,mode){const L=agLay(mode),P=L.P,w=L.w,h=L.h,now=D.now||Date.now()/1000,on=agOn(D),nar=mode==="narrow";
   const isOn=k=>AGL[k][0] in on;
   const tm=s=>{s=Math.max(0,Math.round(s));return s<60?s+"초":s<3600?Math.floor(s/60)+"분":Math.floor(s/3600)+"시간"};
-  const [ox,oy]=P.orchestrator,ob=L.orch-2,my=L.top-9;
+  const [ox,oy]=P.orchestrator,ob=L.orch-2,my=L.top-9,hh=h/2,WW=id=>L.NW[id]||w,AXI=id=>P[id][0]-WW(id)/2+2+L.ic/2,AX=AXI;
   const arrow=(x,y,ang,act)=>`<path class="ah${act?" on":""}" d="M0 0L-9 -5L-9 5Z" transform="translate(${x} ${y}) rotate(${ang})"/>`;
-  const edges=L.B.map(b=>{const act=isOn("orchestrator")||b.ids.some(isOn),cx=b.x+b.w/2;
-    return `<path class="eg${act?" flow":""}" d="M${ox} ${ob}V${my}H${cx}V${b.y-7}"/>`+arrow(cx,b.y,90,act)}).join("");
-  const cu=P["codex-reviewer"],us=P.user,cuAct=isOn("codex-reviewer");
-  const cuE=L.side?"":`<path class="eg${cuAct?" flow":""}" d="M${cu[0]-w/2+L.ic/2+3} ${cu[1]+L.ic/2+2}V${us[1]-L.ic/2-8}"/>`+arrow(cu[0]-w/2+L.ic/2+3,us[1]-L.ic/2-1,90,cuAct);
+  const pth=(d,act,bk)=>`<path class="eg${bk?" bk":""}${act?" flow":""}" d="${d}"/>`;
+  const E=[];
+  for(const b of L.B.filter(b=>!b.common)){const act=isOn("orchestrator")||b.ids.some(isOn),cx=b.x+b.w/2;E.push(pth(`M${ox} ${ob}V${my}H${cx}V${b.y-7}`,act)+arrow(cx,b.y,90,act))}
+  for(const b of L.B)for(const [a,c,k] of b.F.e){const [x1,y1]=P[a],[x2,y2]=P[c],act=isOn(a)||isOn(c),pair=b.F.e.some(e=>e[0]===c&&e[1]===a&&e[2]==="bk");
+    if(k==="bk"){const xx=AXI(a)+5,sy=y1-hh,ty=y2+hh;E.push(pth(`M${xx} ${sy}V${ty+7}`,act,1)+arrow(xx,ty,-90,act))}   /* 되돌림: 오른쪽 줄, 위로 */
+    else if(k==="bkl"){const sx=x1-WW(a)/2+1,tx=x2-WW(c)/2+1,bx=Math.max(Math.min(sx,tx)-14,b.x+2);E.push(pth(`M${sx} ${y1}C${bx} ${y1} ${bx} ${y2} ${tx-7} ${y2}`,act,1)+arrow(tx,y2,0,act))}
+    else{const a1=AXI(a)-(pair?5:0),a2=AXI(c)-(pair?5:0),sy=y1+hh,ty=y2-hh,m=(ty-sy)/2;E.push(pth(`M${a1} ${sy}C${a1} ${sy+m} ${a2} ${ty-m} ${a2} ${ty-7}`,act)+arrow(a2,ty,90,act))}}
+  /* 팀 사이: 실험노트 → 심사 패널, 실험팀·논문팀 결과 → Codex 검토 → 사용자 */
+  {const [ax,ay]=P["note-writer"],[bx,by]=P["review-panel"],ex=L.B[0],gx=ex.x+ex.w+L.g/2,act=isOn("note-writer")||isOn("review-panel");
+   E.push(pth(`M${ax+WW("note-writer")/2} ${ay}H${gx}V${by}H${bx-WW("review-panel")/2-7}`,act)+arrow(bx-WW("review-panel")/2,by,0,act))}
+  {const [cx,cy]=P["codex-reviewer"],ct=cy-hh,bus=L.bus,act=isOn("codex-reviewer");
+   const [ex0,ey]=P["experiment-auditor"],ex=AXI("experiment-auditor"),a1=act||isOn("experiment-auditor");const cxa=AXI("codex-reviewer");E.push(pth(`M${ex} ${ey+hh}V${bus}H${cxa}V${ct-7}`,a1));
+   const [jx,jy]=P["journal-checker"],pb=L.B[1],gx=pb.x+pb.w+L.g/2,a2=act||isOn("journal-checker");E.push(pth(`M${jx+WW("journal-checker")/2} ${jy}H${gx}V${bus}H${cxa}`,a2));
+   E.push(arrow(cxa,ct,90,a1||a2));
+   const [ux,uy]=P.user;E.push(pth(`M${cx+WW("user")/2-6} ${cy}H${ux-WW("user")/2-7}`,act)+arrow(ux-WW("user")/2,uy,0,act))}
   const boxes=L.B.map(b=>{const n=b.ids.filter(isOn).length,c=b.x+b.w/2,lt=b.T.lead?"팀장: "+b.T.lead:"",fs=nar?9:11,lw=Math.min(b.w-4,lt.length*fs*.92+8);
+    if(b.common)return `<rect class="sbx" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12"/><text class="tmt" x="${b.x+10}" y="${b.y+19}">${esc(b.T.t)}</text>`+(n?`<text class="tcn" x="${b.x+b.w-10}" y="${b.y+19}" text-anchor="end">${n}명 일하는 중</text>`:"");
     return `<rect class="sbx" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12"/><text class="tmt" x="${c}" y="${b.y+19}" text-anchor="middle">${esc(b.T.t)}</text>`+
      (lt?`<rect class="ldb" x="${c-lw/2}" y="${b.y+25}" width="${lw}" height="16" rx="8"/><text class="ldt" x="${c}" y="${b.y+37}" text-anchor="middle">${esc(lt)}</text>`:"")+
      (n?`<text class="tcn" x="${c}" y="${b.y+(nar?53:55)}" text-anchor="middle">${n}명 일하는 중</text>`:"")}).join("");
-  const node=k=>{const [id,nm]=AGL[k],[cx,cy]=P[k],o=isOn(k),st=on[id],ic=L.ic,isO=k==="orchestrator";
-    const tt=o?(st>0?tm(now-st)+"째":"일하는 중"):"";let x,y,icx,lab;
-    if(isO||L.side){x=cx-w/2;y=cy-h/2;icx=cx-ic/2;const ls=isO?[nm]:nm.split(" "),fs=isO?14:12,ty=y+ic+13;
-      lab=ls.map((t,i)=>`<text class="${isO?"":"nmt"}" x="${cx}" y="${ty+i*fs}" text-anchor="middle">${esc(t)}</text>`).join("")+(tt?`<text class="tm" x="${cx}" y="${ty+ls.length*fs}" text-anchor="middle">${tt}</text>`:"");if(isO){x=cx-60;}}
-    else{x=cx-w/2;y=cy-h/2;icx=x+4;const tx=icx+ic+8;lab=`<text class="nmt" x="${tx}" y="${cy+(tt?-1:5)}">${esc(nm)}</text>`+(tt?`<text class="tm" x="${tx}" y="${cy+14}">${tt}</text>`:"")}
-    const bw=isO?120:w;
-    return `<g class="nd${o?" on":""}${id==="user"?" usr":""}"><title>${esc(nm)}${o?" · 일하는 중":""}</title><rect class="hl" x="${x}" y="${y}" width="${bw}" height="${h}" rx="12"/><rect class="bx" x="${x}" y="${y}" width="${bw}" height="${h}" rx="12"/><g class="ic">${agIcon(id,ic,icx,isO||L.side?y:cy-ic/2,!!o)}</g>${lab}</g>`};
-  return `<svg class="ag-g${nar?" nar":""}" viewBox="0 0 ${L.W} ${L.H}" role="img" aria-label="에이전트 팀 조직도">`+
-   boxes+edges+cuE+Object.keys(P).map(node).join("")+`</svg>`}
+  const node=k=>{const [id,nm]=AGL[k],[cx,cy]=P[k],o=isOn(k),st=on[id],ic=L.ic,isO=k==="orchestrator",tg=L.TG[id]||"";
+    const tt=o?(st>0?tm(now-st)+"째":"일하는 중"):"",nw=WW(id);let x=cx-nw/2,y=isO?cy-30:cy-h/2,iy=y,icx,lab,bw=nw;
+    if(isO){icx=cx-ic/2;const ty=y+ic+12;x=cx-60;bw=120;lab=`<text x="${cx}" y="${ty}" text-anchor="middle">${esc(nm)}</text>`+(tt?`<text class="tm" x="${cx}" y="${ty+14}" text-anchor="middle">${tt}</text>`:"")}
+    else{icx=x+2;const tx=icx+ic+4,ls=L.split?nm.split(" "):[nm],fs=L.fs,sub=[...(tg?(L.split?tg.split(" "):[tg]).map(t=>["tgx",t]):[]),...(tt?[["tm",tt]]:[])],lh=ls.length*fs+sub.length*(fs-1.5);let ty=cy-lh/2+fs-2;
+      iy=cy-ic/2;lab=ls.map((t,i)=>`<text class="nmt" x="${tx}" y="${ty+i*fs}">${esc(t)}</text>`).join("");ty+=ls.length*fs-1;
+      for(const [c,t] of sub){lab+=`<text class="${c}" x="${tx}" y="${ty}">${esc(t)}</text>`;ty+=fs-1.5}}
+    return `<g class="nd${o?" on":""}${id==="user"?" usr":""}"><title>${esc(nm)}${tg?" ("+esc(tg)+")":""}${o?" · 일하는 중":""}</title><rect class="hl" x="${x}" y="${y}" width="${bw}" height="${h}" rx="12"/><rect class="bx" x="${x}" y="${y}" width="${bw}" height="${h}" rx="12"/><g class="ic">${agIcon(id,ic,icx,iy,!!o)}</g>${lab}</g>`};
+  return `<svg class="ag-g${nar?" nar":""}" viewBox="0 0 ${L.W} ${L.H}" role="img" aria-label="에이전트 팀 조직도와 일의 순서">`+
+   boxes+E.join("")+Object.keys(P).map(node).join("")+`</svg>`}
 const AGMQ=window.matchMedia?matchMedia("(max-width:768px)"):{matches:false};
 /* 2026-12-08 D11: 팀 구조 그래프는 휴대폰에서도 세로 ~810px → 좁은 화면도 기본이 그래프. 옛 "아이콘" 선택(agview_n)은 버리고 새 키로 시작. 화면 폭별로 따로 기억 */
 const AGV={},agKey=()=>AGMQ.matches?"agview_n2":"agview3";
@@ -699,15 +720,18 @@ function inboxHTML(d){const now=d.now,A=(Array.isArray(d.inbox)?d.inbox:[]).filt
   const used=new Set(),cards=[];
   for(const i of todoItems(d,now)){const mt=x=>x.task&&String(x.task).replace(RRE,"")===i.desc,qs=Q.filter(mt),os=O.filter(mt);qs.concat(os).forEach(x=>used.add(x.n));
     const st=i.state==="running"?`하는 중 · ${dur(now-i.start)}째`:`실패 · ${ago(i.end||i.start,now)}`;
-    cards.push({k:"t:"+i.desc,w:qs.filter(isW).length,h:tCard("t:"+i.desc,i.state,`<div class="ic">${IC[i.state]||"•"}</div><div><div class="w">${esc(i.who)}</div><div class="d">${esc(i.desc||"(설명 없음)")}</div><div class="mute" style="font-size:13px">${st}</div></div>`,qs,"","",os)})}
+    cards.push({k:"t:"+i.desc,t:i.desc,run:i.state==="running",q:qs,w:qs.filter(isW).length,h:tCard("t:"+i.desc,i.state,`<div class="ic">${IC[i.state]||"•"}</div><div><div class="w">${esc(i.who)}</div><div class="d">${esc(i.desc||"(설명 없음)")}</div><div class="mute" style="font-size:13px">${st}</div></div>`,qs,"","",os)})}
   const left=Q.filter(x=>!used.has(x.n)),byT={};   // 끝난 일의 질문: 답 기다리는 것이 있으면 그 일 카드로
   for(const x of left)if(x.task&&isW(x))(byT[x.task]=byT[x.task]||[]).push(x);
   for(const x of O)if(x.task&&!used.has(x.n))byT[x.task]=byT[x.task]||[];   // 끝난 일의 주문·결과도 그 일 카드로
   for(const [t,qs] of Object.entries(byT)){const all=left.filter(x=>x.task===t),os=oT(t);all.concat(os).forEach(x=>used.add(x.n));
-    cards.push({k:"t:"+t,w:qs.length,h:tCard("t:"+t,"done",`<div class="ic">${IC.done}</div><div><div class="d">${esc(t.replace(RRE,""))}</div><div class="mute" style="font-size:13px">끝남${qs.length?" · 답을 기다려요":""}</div></div>`,all,"","",os)})}
-  const etc=Q.filter(x=>!used.has(x.n)),eo=O.filter(x=>!used.has(x.n));
-  if(eo.length)cards.push({k:"t:주문",w:0,h:tCard("t:주문","done",`<div class="ic">${gh("mail",{s:34})}</div><div><div class="d">맡긴 일 없는 주문</div></div>`,[],"","",eo)});
+    cards.push({k:"t:"+t,t:t.replace(RRE,""),q:all,w:qs.length,h:tCard("t:"+t,"done",`<div class="ic">${IC.done}</div><div><div class="d">${esc(t.replace(RRE,""))}</div><div class="mute" style="font-size:13px">끝남${qs.length?" · 답을 기다려요":""}</div></div>`,all,"","",os)})}
+  let etc=Q.filter(x=>!used.has(x.n)),eo=O.filter(x=>!used.has(x.n));
+  if(eo.length)cards.push({k:"t:주문",t:"맡긴 일 없는 주문",q:[],w:0,h:tCard("t:주문","done",`<div class="ic">${gh("mail",{s:34})}</div><div><div class="d">맡긴 일 없는 주문</div></div>`,[],"","",eo)});
   cards.sort((a,b)=>(b.w>0)-(a.w>0));
+  /* [확인] (D14): 확인한 카드는 숨김 (일하는 중이면 안 숨김). 답 안 한 질문은 남겨서 "기타 질문" 카드로 */
+  const ACK=ackSet(d),hid=[];for(let j=cards.length-1;j>=0;j--){const c=cards[j];if(!c.run&&ACK.has(c.k)){hid.unshift(c);cards.splice(j,1)}}
+  etc=etc.concat(hid.flatMap(c=>(c.q||[]).filter(isW)));
   if(etc.length)cards.push({k:"t:기타",w:0,h:tCard("t:기타","done",`<div class="ic">${gh("mail",{s:34})}</div><div><div class="d">기타 질문</div><div class="mute" style="font-size:13px">맡긴 일과 묶이지 않은 질문</div></div>`,etc)});
   /* 쪽 나누기 (D13, 2026-12-08): 8개씩. 보던 쪽은 기억, 새 일이 들어오면 1쪽으로 */
   const IP=8,np=Math.max(1,Math.ceil(cards.length/IP)),ks=cards.map(x=>x.k);let S={};try{S=JSON.parse(localStorage.getItem("ibpg_v1")||"{}")}catch(_){}
@@ -715,7 +739,18 @@ function inboxHTML(d){const now=d.now,A=(Array.isArray(d.inbox)?d.inbox:[]).filt
   if(window.__ipg!=null){pg=window.__ipg;window.__ipg=null}pg=Math.max(0,Math.min(pg,np-1));
   try{localStorage.setItem("ibpg_v1",JSON.stringify({p:pg,ks}))}catch(_){}
   const nav=np>1?`<div class="npgs ipgs"><button class="npg ipg" data-p="${pg-1}"${pg?"":" disabled"} aria-label="이전 쪽">‹ 이전</button>${Array.from({length:np},(_,i)=>`<button class="npg ipg${i===pg?" on":""}" data-p="${i}"${i===pg?' aria-current="page"':""}>${i+1}</button>`).join("")}<button class="npg ipg" data-p="${pg+1}"${pg<np-1?"":" disabled"} aria-label="다음 쪽">다음 ›</button><span class="ipgn">${pg+1} / ${np} 쪽 · 모두 ${cards.length}개</span></div>`:"";
-  return (cards.slice(pg*IP,pg*IP+IP).map(x=>x.h).join("")||'<div class="empty">지금 하는 일·답 기다리는 질문 없음</div>')+nav+`<div><a class="iball" href="${RU}" target="_blank" rel="noopener">답장 편지함 전체 열기 →</a></div>`}
+  const ackd=hid.length?`<details class="ackd"><summary>확인한 일 ${hid.length}개 · 눌러서 펼치기 (되돌릴 수 있어요)</summary>${hid.map(c=>`<div class="ackr"><span>${esc(c.t||c.k.replace(/^t:/,""))}</span><a class="tack un" href="${RU}#unack=${encodeURIComponent(c.k)}" target="_blank" rel="noopener" data-k="${esc(c.k)}" data-op="unack">되돌리기</a></div>`).join("")}</details>`:"";
+  return (cards.slice(pg*IP,pg*IP+IP).map(ackBtn).join("")||'<div class="empty">지금 하는 일·답 기다리는 질문 없음</div>')+nav+ackd+`<div><a class="iball" href="${RU}" target="_blank" rel="noopener">답장 편지함 전체 열기 →</a></div>`}
+function ackLocal(){try{return JSON.parse(localStorage.getItem("iback_v1")||"{}")}catch(_){return {}}}
+function ackLocalSet(o){try{localStorage.setItem("iback_v1",JSON.stringify(o))}catch(_){}}
+function ackSet(d){const S=new Set(Array.isArray(d.acked)?d.acked:[]),L=ackLocal(),now=Date.now();let ch=false;   /* 서버(acked.json, 모든 기기) + 이 기기에서 방금 누른 것 (서버에 반영되면 지움, 3일 지나도 반영 안 되면 지움) */
+  for(const [k,v] of Object.entries(L)){const ok=v&&v.op==="unack"?!S.has(k):S.has(k);if(ok||!v||now-(v.ts||0)>3*864e5){delete L[k];ch=true;continue}if(v.op==="unack")S.delete(k);else S.add(k)}
+  if(ch)ackLocalSet(L);return S}
+function ackBtn(c){if(c.k==="t:기타")return c.h;
+  const b=c.run?`<span class="tack off" title="일이 끝나야 확인할 수 있어요" aria-disabled="true">확인</span>`:`<a class="tack" href="${RU}#ack=${encodeURIComponent(c.k)}" target="_blank" rel="noopener" data-k="${esc(c.k)}" data-op="ack" aria-label="이 일 확인하고 목록에서 지우기">✓ 확인</a>`;
+  return c.h.replace('<span class="tbadge','<span class="tside"><span class="tbadge').replace('</span></summary>','</span>'+b+'</span></summary>')}
+document.addEventListener("click",e=>{const a=e.target.closest(".tack");if(!a)return;e.stopPropagation();if(a.classList.contains("off")){e.preventDefault();return}
+  const L=ackLocal();L[a.dataset.k]={op:a.dataset.op||"ack",ts:Date.now()};ackLocalSet(L);setTimeout(ibRedraw,0)},true);   /* 누르면 바로 사라짐 + 답장 페이지가 열려 모든 기기용으로 기록 */
 function debatesHTML(d,now){const Q=(Array.isArray(d.inbox)?d.inbox:[]).filter(isQ);let nw=0;
   const out=(d.debates||[]).map(x=>{const qs=Q.filter(q=>q.task==="토론:"+x.topic),w=qs.filter(isW).length;nw+=w;
     const rows=(x.todo||[]).map(t=>{const q=qs.find(q=>q.title==="할까요? "+t);
@@ -823,7 +858,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="97";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="98";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+"#"+GIST)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
