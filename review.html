@@ -228,6 +228,7 @@ async function decrypt(){const bin=Uint8Array.from(atob(BLOB),c=>c.charCodeAt(0)
 async function load(){let g=null,e=null;
   try{const r=await fetch("https://api.github.com/gists/"+GIST,{cache:"no-store"});
    if(r.ok){const j=await r.json();const f=j.files&&j.files["review.json"];if(f&&f.content&&!f.truncated)g=JSON.parse(f.content)}}catch(_){}
+  if(!g)try{const r=await fetch("https://gist.githubusercontent.com/jjbangcode/"+GIST+"/raw/review.json?t="+Date.now());if(r.ok)g=await r.json()}catch(_){}   /* api 실패(한도 등) → raw 로 */
   try{e=await decrypt()}catch(_){}
   const up=x=>x?arr(x.projects).map(p=>String(p.updated||"")).sort().pop()||"":"";
   if(g&&e)return up(g)>up(e)?g:e;return g||e}
