@@ -584,12 +584,14 @@ function graphHTML(D,mode){const L=AGLAY[mode],P=L.p,w=L.w,h=L.h,now=D.now||Date
   return `<svg class="ag-g${mode==="narrow"?" nar":""}" viewBox="0 0 ${L.W} ${L.H}" role="img" aria-label="에이전트 연결 그래프">`+
    `<rect class="sbx" x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="16"/><text class="sec" x="${S.x+S.w/2}" y="${S.y+20}" text-anchor="middle">${S.t}</text>`+
    AGE.map(edge).join("")+Object.keys(AGL).map(node).join("")+`</svg>`}
-let AGVIEW=(()=>{try{return localStorage.getItem("agview3")||"graph"}catch(_){return "graph"}})();
 const AGMQ=window.matchMedia?matchMedia("(max-width:768px)"):{matches:false};
+/* 좁은 화면은 기본이 아이콘 목록 (그래프는 세로 1000px 넘음), 화면 폭별로 따로 기억 */
+const AGV={},agKey=()=>AGMQ.matches?"agview_n":"agview3";
+const agView=()=>{const k=agKey();if(AGV[k]===undefined)try{AGV[k]=localStorage.getItem(k)}catch(_){AGV[k]=null}return AGV[k]||(AGMQ.matches?"icons":"graph")};
 function agDraw(){const g=document.getElementById("agraph"),f=document.getElementById("faces"),b=document.getElementById("vbtn");if(!g||!f)return;
-  const gr=AGVIEW==="graph";g.hidden=!gr;f.hidden=gr;if(b)b.textContent=gr?"아이콘으로 보기":"연결 그래프로 보기";
+  const gr=agView()==="graph";g.hidden=!gr;f.hidden=gr;if(b)b.textContent=gr?"아이콘으로 보기":"연결 그래프로 보기";
   if(gr&&window.__d)g.innerHTML=graphHTML(window.__d,AGMQ.matches?"narrow":"wide")}
-{const b=document.getElementById("vbtn");if(b)b.onclick=()=>{AGVIEW=AGVIEW==="graph"?"icons":"graph";try{localStorage.setItem("agview3",AGVIEW)}catch(_){}agDraw()};
+{const b=document.getElementById("vbtn");if(b)b.onclick=()=>{const k=agKey();AGV[k]=agView()==="graph"?"icons":"graph";try{localStorage.setItem(k,AGV[k])}catch(_){}agDraw()};
  try{AGMQ.addEventListener("change",agDraw)}catch(_){try{AGMQ.addListener(agDraw)}catch(__){}}}
 function team(ag,now){
   const G=(window.__d&&window.__d.guard)||{state:"off"};
@@ -756,7 +758,7 @@ function render(d){window.__d=d;UP=new Set(d.uploaded||[]);FG=d.files_gist||"";
   document.getElementById("notes").innerHTML=notesHTML(d.notes);
   calDraw();
 }
-const GIST=(()=>{const h=location.hash.slice(1);let g=/^[0-9a-f]{20,}$/.test(h)?h:"";try{if(g)localStorage.setItem("gist",g);else g=localStorage.getItem("gist")||""}catch(_){}if(g&&h!==g)try{history.replaceState(null,"",location.pathname+location.search+"#"+g)}catch(_){}return g})();try{document.getElementById("rvlink").href="review.html#"+GIST;document.getElementById("bdlink").href="boards.html?v="+Date.now()+"#"+GIST;document.getElementById("bdtab").href="boards.html?v="+Date.now()+"#"+GIST}catch(e){}
+const GIST=(()=>{const h=location.hash.slice(1);let g=/^[0-9a-f]{20,}$/.test(h)?h:"";try{if(g)localStorage.setItem("gist",g);else g=localStorage.getItem("gist")||""}catch(_){}/* 2026-12-08: 옛 gist 는 다른 Mac 의 옛 업로더가 덮어씀 → 새 gist 로 */if(g==="6ac5cc0b4afcf58d1c0349146328f752")g="cea6c14389324ec9b02b40c52e14e4ad";try{if(g)localStorage.setItem("gist",g)}catch(_){}if(g&&h!==g)try{history.replaceState(null,"",location.pathname+location.search+"#"+g)}catch(_){}return g})();try{document.getElementById("rvlink").href="review.html#"+GIST;document.getElementById("bdlink").href="boards.html?v="+Date.now()+"#"+GIST;document.getElementById("bdtab").href="boards.html?v="+Date.now()+"#"+GIST}catch(e){}
 async function load(){
   try{const r=await fetch("https://api.github.com/gists/"+GIST,{cache:"no-store"});
       if(r.ok){const g=await r.json();return JSON.parse(g.files["status.json"].content)}}catch(e){}
