@@ -589,14 +589,16 @@ function facesHTML(ag){const D=window.__d||{},G=D.guard||{state:"off"},now=D.now
 /* ── 에이전트 연결 그래프 (2026-12-08 D9): 오케스트레이터 → 팀 묶음(팀 이름·팀장 자리) → 팀원. 일하는 노드는 진하게+맥박, 일하는 팀으로 가는 선은 흐르는 점선 ── */
 const AGL={orchestrator:["orchestrator","오케스트레이터"],user:["user","사용자"]};for(const [id,nm] of TEAM)AGL[id]=[id,nm];
 /* 연결 그래프 = 조직도 + 팀 안 일의 순서 (D15, CLAUDE.md 협업 흐름). [행, 칸(0·0.5·1), 꼬리표]. bk = 되돌림 고리 */
-const GF=[{t:"실험팀",u:1.34,n:[["research-advisor",0,0],["code-writer",1,0],["code-checker",2,0],["compute-manager",3,0],["results-analyst",4,0],["figure-auditor",5,0,"단어·검열"],["figure-maker",6,0,"동시에"],["note-writer",7,0,"동시에"],["experiment-auditor",8,0],["literature-tracker",9.3,0,"매일"]],
-  e:[["research-advisor","code-writer"],["code-writer","code-checker"],["code-checker","code-writer","bk"],["code-checker","compute-manager"],["compute-manager","results-analyst"],["results-analyst","figure-auditor"],["figure-auditor","figure-maker"],["figure-maker","note-writer"],["figure-maker","figure-auditor","bkl"],["note-writer","experiment-auditor"]]},   /* 한 줄에 한 명 (D10). 그래프·실험노트는 "동시에" */
- {t:"논문팀",u:1.33,n:[["review-panel",0,0],["paper-writer",1,0],["journal-checker",2,0],["debate-moderator",3.3,0,"사용자 요청 때"]],e:[["review-panel","paper-writer"],["paper-writer","journal-checker"]]},
- {t:"대시보드팀",u:1.33,n:[["dashboard-auditor",0,0],["dashboard-fixer",1,0,"0개까지"],["html-publisher",2.3,0],["session-recorder",3.3,0],["token-watcher",4.3,0,"큰 단계마다"]],e:[["dashboard-auditor","dashboard-fixer"],["dashboard-fixer","dashboard-auditor","bk"]]}];
-const AGLAY={wide:{W:900,gap:12,ic:40,rh:60,nh:44,orch:96,hd:62,crow:64,fs:14,split:false},narrow:{W:330,gap:5,ic:24,rh:66,nh:46,orch:80,hd:58,crow:66,fs:11,split:true}};   /* 아이콘 왼쪽·이름 오른쪽. nh = 노드 높이 (rh-nh = 화살표 길이). 좁은 화면은 이름을 띄어쓰기에서 줄바꿈 */
+/* D16 (12-09): CLAUDE.md 협업 흐름 그대로. 실험팀 두 칸(nc:2) → ‖ 는 같은 행에 나란히. 같은 에이전트 두 자리는 "id#2" (AGL 에 별칭) */
+const GF=[{t:"실험팀",u:1.9,nc:2,n:[["research-advisor",0,.5,"계획"],["code-writer",1,.5],["code-checker",2,.5],["compute-manager",3,.5],["results-analyst",4,.5],["figure-auditor",5,.5,"단어"],["figure-maker",6,0],["note-writer",6,1],["figure-auditor#2",7,.5,"디자인"],["research-advisor#2",8,1,"비교"],["literature-tracker",10,0,"매일"],["experiment-auditor",11,.5]],
+  e:[["research-advisor","code-writer"],["code-writer","code-checker"],["code-checker","code-writer","bk"],["code-checker","compute-manager"],["compute-manager","results-analyst"],["results-analyst","figure-auditor"],["figure-auditor","figure-maker"],["figure-auditor","note-writer"],["figure-maker","figure-auditor#2"],["note-writer","figure-auditor#2"],["figure-auditor#2","figure-maker","bkl"],["figure-auditor#2","research-advisor#2"]]},
+ {t:"논문팀",u:1.05,n:[["debate-moderator",0,0,"사용자 요청 때"],["review-panel",8,0],["paper-writer",9,0],["journal-checker",10,0]],e:[["review-panel","paper-writer"],["paper-writer","journal-checker"]]},
+ {t:"대시보드팀",u:1.05,n:[["dashboard-auditor",0,0],["dashboard-fixer",1,0,"0개까지"],["html-publisher",2.3,0],["session-recorder",3.3,0],["token-watcher",4.3,0,"큰 단계마다"]],e:[["dashboard-auditor","dashboard-fixer"],["dashboard-fixer","dashboard-auditor","bk"]]}];
+AGL["figure-auditor#2"]=AGL["figure-auditor"];AGL["research-advisor#2"]=AGL["research-advisor"];
+const AGLAY={wide:{W:900,gap:12,ic:40,rh:60,nh:44,orch:96,hd:62,crow:64,fs:14,split:false},narrow:{W:330,gap:5,ic:24,rh:62,nh:44,orch:80,hd:58,crow:66,fs:11,split:true}};   /* 아이콘 왼쪽·이름 오른쪽. nh = 노드 높이 (rh-nh = 화살표 길이). 좁은 화면은 이름을 띄어쓰기에서 줄바꿈 */
 function agLay(mode){const L=AGLAY[mode],g=L.gap,u=(L.W-g*5)/4,P={},B=[],TG={},NW={};const top=L.orch+18;let x=g,bot=0;
   P.orchestrator=[L.W/2,L.orch/2];
-  for(const F of GF){const T=TEAMS.find(t=>t.t===F.t),nc=Math.max(1,Math.round(F.u-.4)),bw=F.u*u+(nc-1)*g,sc=bw/nc;let mr=0;
+  for(const F of GF){const T=TEAMS.find(t=>t.t===F.t),nc=F.nc||Math.max(1,Math.round(F.u-.4)),bw=F.u*u+(nc-1)*g,sc=bw/nc;let mr=0;
     for(const [id,r,c,tag] of F.n){P[id]=[x+sc*c+sc/2,top+L.hd+L.rh*r+L.rh/2];NW[id]=sc-4;if(tag)TG[id]=tag;mr=Math.max(mr,r)}
     const bh=L.hd+(mr+1)*L.rh+6;B.push({T,F,ids:F.n.map(n=>n[0]),x,y:top,w:bw,h:bh,sc});bot=Math.max(bot,top+bh);x+=bw+g}
   const cy0=bot+34,CT=TEAMS.find(t=>t.t==="공용");B.push({T:CT,F:{e:[]},ids:["codex-reviewer","user"],x:g,y:cy0,w:L.W-2*g,h:30+2*L.crow,sc:u,common:true});
@@ -623,21 +625,26 @@ function graphHTML(D,mode){const L=agLay(mode),P=L.P,w=L.w,h=L.h,now=D.now||Date
     if(k==="bk"){const xx=AXI(a)+5,sy=y1-hh,ty=y2+hh;E.push(pth(`M${xx} ${sy}V${ty+7}`,act,1)+arrow(xx,ty,-90,act))}   /* 되돌림: 오른쪽 줄, 위로 */
     else if(k==="bkl"){const sx=x1-WW(a)/2+1,tx=x2-WW(c)/2+1,bx=Math.max(Math.min(sx,tx)-14,b.x+2);E.push(pth(`M${sx} ${y1}C${bx} ${y1} ${bx} ${y2} ${tx-7} ${y2}`,act,1)+arrow(tx,y2,0,act))}
     else{const a1=AXI(a)-(pair?5:0),a2=AXI(c)-(pair?5:0),sy=y1+hh,ty=y2-hh,m=(ty-sy)/2;E.push(pth(`M${a1} ${sy}C${a1} ${sy+m} ${a2} ${ty-m} ${a2} ${ty-7}`,act)+arrow(a2,ty,90,act))}}
-  /* 팀 사이: 실험노트 → 심사 패널, 실험팀·논문팀 결과 → Codex 검토 → 사용자 */
-  {const [ax,ay]=P["note-writer"],[bx,by]=P["review-panel"],ex=L.B[0],gx=ex.x+ex.w+L.g/2,act=isOn("note-writer")||isOn("review-panel");
-   E.push(pth(`M${ax+WW("note-writer")/2} ${ay}H${gx}V${by}H${bx-WW("review-panel")/2-7}`,act)+arrow(bx-WW("review-panel")/2,by,0,act))}
-  {const [cx,cy]=P["codex-reviewer"],ct=cy-hh,bus=L.bus,act=isOn("codex-reviewer");
-   const [ex0,ey]=P["experiment-auditor"],eb=L.B[0],erx=eb.x+eb.w-5,a1=act||isOn("experiment-auditor");const cxa=AXI("codex-reviewer");E.push(pth(`M${ex0+WW("experiment-auditor")/2-4} ${ey}H${erx}V${bus}H${cxa}V${ct-7}`,a1));   /* 실험 감사 오른쪽으로 나와 칸 가장자리로 내려감 (문헌 추적을 안 지나게) */
-   const [jx,jy]=P["journal-checker"],pb=L.B[1],gx=pb.x+pb.w+L.g/2,a2=act||isOn("journal-checker");E.push(pth(`M${jx+WW("journal-checker")/2} ${jy}H${gx}V${bus}H${cxa}`,a2));
-   E.push(arrow(cxa,ct,90,a1||a2));
-   const ua=AXI("user"),cua=AXI("codex-reviewer");E.push(pth(`M${cua} ${cy+hh}V${P.user[1]-hh-7}`,act)+arrow(ua,P.user[1]-hh,90,act))}
-  const boxes=L.B.map(b=>{const n=b.ids.filter(isOn).length,c=b.x+b.w/2,lt=b.T.lead?"팀장: "+b.T.lead:"",fs=nar?9:11,lw=Math.min(b.w-4,lt.length*fs*.92+8);
+  /* 팀 사이 (D16, CLAUDE.md 흐름): 검열 → [문헌 검증 ‖ 심사 패널] → 논문 초안 → [Codex 검토 ‖ 저널 형식] → 실험 감사; Codex → 사용자 */
+  {const ex=L.B[0],pb=L.B[1],g0=ex.x+ex.w+L.g/2,g1=pb.x+pb.w+L.g/2,R=k=>P[k][0]+WW(k)/2,Lf=k=>P[k][0]-WW(k)/2;
+   const [,fy]=P["figure-auditor#2"],[,ry]=P["review-panel"],a1=isOn("figure-auditor#2")||isOn("review-panel");
+   E.push(pth(`M${R("figure-auditor#2")} ${fy}H${g0}V${ry}H${Lf("review-panel")-7}`,a1)+arrow(Lf("review-panel"),ry,0,a1));
+   const [,wy]=P["paper-writer"],rx=AXI("research-advisor#2"),a2=isOn("research-advisor#2")||isOn("paper-writer");
+   E.push(pth(`M${rx} ${P["research-advisor#2"][1]+hh}V${wy}H${Lf("paper-writer")-7}`,a2)+arrow(Lf("paper-writer"),wy,0,a2));
+   const [cx,cy]=P["codex-reviewer"],ct=cy-hh,cxa=AXI("codex-reviewer"),a3=isOn("paper-writer")||isOn("codex-reviewer");
+   E.push(pth(`M${R("paper-writer")} ${wy}H${g1}V${L.bus}H${cxa}V${ct-7}`,a3)+arrow(cxa,ct,90,a3));
+   const [,jy]=P["journal-checker"],[,ey]=P["experiment-auditor"],a4=isOn("journal-checker")||isOn("experiment-auditor");
+   E.push(pth(`M${Lf("journal-checker")} ${jy}H${g0}V${ey}H${R("experiment-auditor")+7}`,a4)+arrow(R("experiment-auditor"),ey,180,a4));
+   const ea=AXI("experiment-auditor"),eb=ey+hh,a5=isOn("codex-reviewer")||isOn("experiment-auditor");
+   E.push(pth(`M${Lf("codex-reviewer")} ${cy}H${ea}V${eb+7}`,a5)+arrow(ea,eb,-90,a5));
+   const act=isOn("codex-reviewer"),ua=AXI("user");E.push(pth(`M${cxa} ${cy+hh}V${P.user[1]-hh-7}`,act)+arrow(ua,P.user[1]-hh,90,act))}
+  const boxes=L.B.map(b=>{const n=new Set(b.ids.filter(isOn).map(k=>AGL[k][0])).size,c=b.x+b.w/2,lt=b.T.lead?"팀장: "+b.T.lead:"",fs=nar?9:11,lw=Math.min(b.w-4,lt.length*fs*.92+8);
     if(b.common)return `<rect class="sbx" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12"/><text class="tmt" x="${b.x+10}" y="${b.y+19}">${esc(b.T.t)}</text>`+(n?`<text class="tcn" x="${b.x+b.w-10}" y="${b.y+19}" text-anchor="end">${n}명 일하는 중</text>`:"");
     return `<rect class="sbx" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12"/><text class="tmt" x="${c}" y="${b.y+19}" text-anchor="middle">${esc(b.T.t)}</text>`+
      (lt?`<rect class="ldb" x="${c-lw/2}" y="${b.y+25}" width="${lw}" height="16" rx="8"/><text class="ldt" x="${c}" y="${b.y+37}" text-anchor="middle">${esc(lt)}</text>`:"")+
      (n?`<text class="tcn" x="${c}" y="${b.y+(nar?53:55)}" text-anchor="middle">${n}명 일하는 중</text>`:"")}).join("");
-  const node=k=>{const [id,nm]=AGL[k],[cx,cy]=P[k],o=isOn(k),st=on[id],ic=L.ic,isO=k==="orchestrator",tg=L.TG[id]||"";
-    const tt=o?(st>0?tm(now-st)+"째":"일하는 중"):"",nw=WW(id);let x=cx-nw/2,y=isO?cy-30:cy-h/2,iy=y,icx,lab,bw=nw;
+  const node=k=>{const [id,nm]=AGL[k],[cx,cy]=P[k],o=isOn(k),st=on[id],ic=L.ic,isO=k==="orchestrator",tg=L.TG[k]||"";
+    const tt=o?(st>0?tm(now-st)+"째":"일하는 중"):"",nw=WW(k);let x=cx-nw/2,y=isO?cy-30:cy-h/2,iy=y,icx,lab,bw=nw;
     if(isO){icx=cx-ic/2;const ty=y+ic+12;x=cx-60;bw=120;lab=`<text x="${cx}" y="${ty}" text-anchor="middle">${esc(nm)}</text>`+(tt?`<text class="tm" x="${cx}" y="${ty+14}" text-anchor="middle">${tt}</text>`:"")}
     else{icx=x+2;const tx=icx+ic+4,ls=L.split?nm.split(" "):[nm],fs=L.fs,sub=[...(tg?(L.split?tg.split(" "):[tg]).map(t=>["tgx",t]):[]),...(tt?[["tm",tt]]:[])],lh=ls.length*fs+sub.length*(fs-1.5);let ty=cy-lh/2+fs-2;
       iy=cy-ic/2;lab=ls.map((t,i)=>`<text class="nmt" x="${tx}" y="${ty+i*fs}">${esc(t)}</text>`).join("");ty+=ls.length*fs-1;
@@ -858,7 +865,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="101";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="102";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+"#"+GIST)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
