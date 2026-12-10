@@ -72,7 +72,7 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
 .faces .f:not(.on) .gh{transform:rotate(-6deg)}
 .faces .f.on{opacity:1;color:var(--ink);font-weight:650}
 .faces .f.on .gh{animation:float 2.4s ease-in-out infinite}
-.faces .f.on::before{content:"";position:absolute;z-index:-1;top:16px;left:50%;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:var(--soft);box-shadow:0 0 0 0 rgba(43,43,43,.25);animation:pulse 2s ease-out infinite}
+.faces .f.on::before{content:none}
 .faces .f:not(.on)::after{content:"z";position:absolute;top:14px;right:8px;font-size:10px;font-weight:700;color:var(--mute);animation:zz 2.8s linear infinite}
 /* 오케스트레이터 아이콘 (그림): 일할 때 별 지팡이 흔들기 + 반짝이, 쉴 때 침대 + 숨쉬기 + Zzz */
 .faces .f.of::after{content:none}
@@ -871,7 +871,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="105";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="106";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+"#"+GIST)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
