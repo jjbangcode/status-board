@@ -150,7 +150,7 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
 .ag-g .nd.on .gh{filter:none}
 .ag-g .nd.on .ic:has(.ogi){animation:none}
 .ag-g .nd .hl{display:none}
-.ag-g .nd.on .hl{transform-box:fill-box;transform-origin:center;animation:agpulse 1.8s ease-out infinite}
+.ag-g .nd.on .hl{display:none}
 .ag-g .nd.usr .bx{fill:transparent;stroke:none}.ag-g .nd.usr text{fill:var(--ink)}.ag-g .nd.usr{opacity:1}
 .ag-g .tg{fill:var(--accent)}.ag-g .tgt{fill:#fff;font-size:10.5px;font-weight:750}
 .ag-g .sec{fill:var(--mute);font-size:12px;font-weight:700}
@@ -162,7 +162,7 @@ code{font-size:12px;color:var(--mute);word-break:break-all}
 .team{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .ag{border-radius:16px;padding:12px;display:grid;grid-template-columns:auto 1fr;column-gap:10px;gap:4px;background:var(--soft)}
 .ag>svg{grid-row:1/span 4;width:40px;height:40px}
-.ag.running{box-shadow:0 0 0 2px var(--accent)}
+.ag.running{box-shadow:none}
 .ag.running>svg{animation:float 2.4s ease-in-out infinite}
 .ag.idle{opacity:.7}
 .ag .nm{font-size:15px;font-weight:700}
@@ -357,8 +357,8 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
   <section class="card" id="s-faces"><h2><i class="hi" data-gh="team"></i>지금 일하는 에이전트<button id="vbtn" class="vbtn" type="button">아이콘으로 보기</button></h2><div id="agraph" class="agraph"></div><div id="faces" class="faces" hidden></div></section>
   <section class="card" id="s-inbox"><h2><i class="hi" data-gh="mail"></i>맡긴 일 · 받은 편지함<span id="ibc"></span></h2><div class="sub">카드를 누르면 그 일의 주문·질문이 펼쳐져요 · [결과] 를 누르면 답이 보여요 · 질문은 답하면 "지난 답" 으로 들어가요 · 질문 그림은 답장 편지함에서</div><div id="inbox" class="list"></div></section>
   <section class="card" id="s-debate"><h2><i class="hi" data-gh="chat"></i>토론 · 결정<span id="dbc"></span></h2><div class="sub">토론을 누르면 할 일마다 "할까요?" 가 보여요 · 답 버튼 = 답장 편지함</div><div id="debates" class="list"></div></section>
+  <section class="card" id="s-notes"><h2><i class="hi" data-gh="note"></i>실험 노트 · 결과 정리</h2><div id="notes" class="list"></div></section>
   <section class="card" id="s-slides"><h2><i class="hi" data-gh="image"></i>발표자료<span id="slc"></span></h2><div class="sub">발표용 쉬운 그림 · 그림을 누르면 크게 보여요 · [확대] = 새 창에서 두 손가락으로 확대</div><div id="slides" class="slgrid"></div></section>
-  <section class="card" id="s-cal"><h2><i class="hi" data-gh="hour"></i>📅 달력 · 한 일</h2><div class="sub">점 색 = 무엇을 위한 일인지 · 위 범례를 누르면 그것만 보여요 · 날짜를 누르면 그날 한 일이 펼쳐져요</div><div id="cal"></div></section>
   <section class="card" id="s-figs"><h2><i class="hi" data-gh="brush"></i>논문 그림 (최종본)</h2><div class="sub">"그림 보기" 를 누르면 그림이 열려요 · 말풍선 아이콘 = 한국어 설명판 (두 손가락으로 확대)</div><div id="pfigs" class="list"></div></section>
   <section class="card" id="s-audio"><h2><i class="hi" data-gh="note"></i>🎧 유사 논문 음성 해설</h2><div class="sub">NotebookLM 이 논문 한 편씩 한국어로 풀어 준 대화 · ▶ 를 누르면 바로 들려요</div><div id="audio" class="list"><div class="mute">불러오는 중…</div></div></section>
 
@@ -372,7 +372,6 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
   <section class="card" id="s-sys"><h2><i class="hi" data-gh="gear" data-cls="gear-on"></i>컴퓨터 상태</h2><div id="guard" class="item" style="border:0;padding:0 0 12px"></div><div id="sys" class="grid"></div></section>
 
 
-  <section class="card" id="s-notes"><h2><i class="hi" data-gh="note"></i>실험 노트 · 결과 정리</h2><div id="notes" class="list"></div></section>
 
   <section class="card" style="display:none"><h2>에이전트 13명</h2><div id="team" class="team"></div><div id="agents" style="display:none"></div></section>
   <section class="card" id="s-journal"><h2><i class="hi" data-gh="check"></i>목표 저널: npj Digital Medicine</h2><div class="sub">형식 기준 .claude/agents/npj_rules.md · 저널 형식 담당(여우)이 새 그림·원고마다 점검</div>
@@ -383,6 +382,7 @@ main>section.card:nth-of-type(5){animation-delay:.2s}main>section.card:nth-of-ty
       <li>그림·표 개수 한도 없음 (간결하게) — 우리 목표 본문 8개 이하</li>
       <li>초록 150 단어 · 제목 15 단어 · 참고문헌 60개 이하, 본문 단어 한도 없음</li>
     </ul></section>
+  <section class="card" id="s-cal"><h2><i class="hi" data-gh="hour"></i>📅 달력 · 한 일</h2><div class="sub">점 색 = 무엇을 위한 일인지 · 위 범례를 누르면 그것만 보여요 · 날짜를 누르면 그날 한 일이 펼쳐져요</div><div id="cal"></div></section>
 </main>
 <div id="viewer"><div class="bar"><b id="vname"></b><button id="vclose">닫기</button></div><div class="body" id="vbody"></div></div>
 <script>
@@ -871,7 +871,7 @@ async function tick(){
       else document.getElementById("upd").textContent="Mac 기준 "+new Date(d.now*1000).toLocaleTimeString("ko-KR")+" ("+Math.round(late)+"초 전)";}
   catch(e){document.getElementById("upd").textContent="불러오기 실패 — 잠시 뒤 다시 시도해요"}
 }
-const VER="103";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
+const VER="105";   // 화면 버전: 바뀌면 휴대폰에 남아 있는 옛 화면을 스스로 새로 받음
 async function verCheck(){try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VER="(\d+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+"#"+GIST)}catch(_){}}
 tick();verCheck();setInterval(()=>{tick();verCheck()},90000);
